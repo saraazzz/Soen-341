@@ -169,3 +169,48 @@ test("legacy resumes are moved out of public uploads", () => {
     assert.equal(fs.existsSync(path.join(uploadsRoot, "resume.pdf")), false);
     assert.equal(fs.readFileSync(path.join(privateRoot, "resume.pdf"), "utf8"), "resume bytes");
 });
+
+test("legacy resume filename collision preserves both files", () => {
+    const publicRoot = temporaryDirectory();
+    const privateRoot = temporaryDirectory();
+    const uploadsRoot = path.join(publicRoot, "uploads");
+
+    fs.mkdirSync(uploadsRoot);
+    fs.writeFileSync(path.join(uploadsRoot, "resume.pdf"), "legacy resume bytes");
+    fs.writeFileSync(path.join(privateRoot, "resume.pdf"), "private resume bytes");
+
+    assert.throws(
+        () => migrateLegacyProfileResumes(publicRoot, privateRoot),
+        { code: "RESUME_MIGRATION_COLLISION" }
+    );
+
+    assert.equal(fs.readFileSync(path.join(uploadsRoot, "resume.pdf"), "utf8"), "legacy resume bytes");
+    assert.equal(fs.readFileSync(path.join(privateRoot, "resume.pdf"), "utf8"), "private resume bytes");
+});
+
+test("legacy resume migration falls back to copy across filesystems", () => {
+    const publicRoot = temporaryDirectory();
+    const privateRoot = temporaryDirectory();
+    const uploadsRoot = path.join(publicRoot, "uploads");
+    const source = path.join(uploadsRoot, "resume.pdf");
+    const destination = path.join(privateRoot, "resume.pdf");
+
+    fs.mkdirSync(uploadsRoot);
+    fs.writeFileSync(source, "resume bytes");
+
+    const originalRenameSync = fs.renameSync;
+    fs.renameSync = () => {
+        const error = new Error("simulated cross-filesystem move");
+        error.code = "EXDEV";
+        throw error;
+    };
+
+    try {
+        migrateLegacyProfileResumes(publicRoot, privateRoot);
+    } finally {
+        fs.renameSync = originalRenameSync;
+    }
+
+    assert.equal(fs.existsSync(source), false);
+    assert.equal(fs.readFileSync(destination, "utf8"), "resume bytes");
+});

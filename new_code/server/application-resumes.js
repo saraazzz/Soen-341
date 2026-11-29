@@ -190,18 +190,34 @@ function migrateLegacyProfileResumes(publicRoot = PUBLIC_DIR, privateRoot = PROF
     }
 
     const entries = fs.readdirSync(legacyDir, { withFileTypes: true });
+
     for (const entry of entries) {
-        if (!entry.isFile()) continue;
-        if (!/\.(pdf|docx?)$/i.test(entry.name)) continue;
+        if (!entry.isFile() || !/\.(pdf|docx?)$/i.test(entry.name)) {
+            continue;
+        }
 
         fs.mkdirSync(privateRoot, { recursive: true });
+
         const src = path.join(legacyDir, entry.name);
         const dest = path.join(privateRoot, entry.name);
 
-        if (!fs.existsSync(dest)) {
+        if (fs.existsSync(dest)) {
+            const error = new Error(
+                `Legacy resume migration stopped: destination already exists for "${entry.name}". Both files were left unchanged.`
+            );
+            error.code = "RESUME_MIGRATION_COLLISION";
+            throw error;
+        }
+
+        try {
             fs.renameSync(src, dest);
-        } else {
-    fs.unlinkSync(src);
+        } catch (error) {
+            if (error.code !== "EXDEV") {
+                throw error;
+            }
+
+            fs.copyFileSync(src, dest);
+            fs.unlinkSync(src);
         }
     }
 }
