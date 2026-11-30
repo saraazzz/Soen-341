@@ -7,6 +7,7 @@ const path = require("path");
 
 const bcrypt = require("bcrypt");
 const session = require("express-session");
+const dbConfig = require("./db-config");
 
 const multer = require("multer");
 const mammoth = require("mammoth");
@@ -162,13 +163,11 @@ const {
     EMPLOYER_ADDITIONAL_DOCUMENT_SQL
 } = require("./application-metrics");
 const {
-    ensureNotificationsTable,
     createNotification,
     checkAndNotifyDeadlines
 } = require("./notifications");
 const { parseDeadline } = require("./posting-deadlines");
 const { startDeadlineArchiver } = require("./deadline-archiver");
-const { ensureMatchProfileTable } = require("./job-matching");
 const app = express();
 const PORT = 3000;
 
@@ -206,13 +205,7 @@ app.use(express.static("public"));
 
 
  // MySQL connection
-const db = mysql.createConnection({
-    host: process.env.DB_HOST || "127.0.0.1",
-    port: Number(process.env.DB_PORT || 3306),
-    user: process.env.DB_USER || "root",
-    password: process.env.DB_PASSWORD || "",
-    database: process.env.DB_NAME || "recruiting_website"
-});
+const db = mysql.createConnection(dbConfig);
 
 app.set("db", db);
 
@@ -2506,45 +2499,8 @@ app.put("/api/notifications/read-all", (req, res) => {
     });
 });
 
-function ensureSchema(database, done) {
-    database.query("SHOW COLUMNS FROM jobs LIKE 'archived_at'", (err, rows) => {
-        if (!err && rows && rows.length === 0) {
-            database.query("ALTER TABLE jobs ADD COLUMN archived_at TIMESTAMP NULL DEFAULT NULL", () => {
-                checkDeadline();
-            });
-        } else {
-            checkDeadline();
-        }
-    });
 
-    function checkDeadline() {
-        database.query("SHOW COLUMNS FROM jobs LIKE 'deadline_at'", (err, rows) => {
-            if (!err && rows && rows.length === 0) {
-                database.query("ALTER TABLE jobs ADD COLUMN deadline_at DATETIME NULL DEFAULT NULL", () => {
-                    database.query("CREATE INDEX jobs_deadline_at ON jobs (deadline_at)", () => {
-                        checkAppResumes();
-                    });
-                });
-            } else {
-                checkAppResumes();
-            }
-        });
-    }
 
-    function checkAppResumes() {
-        database.query("SHOW COLUMNS FROM applications LIKE 'submitted_resume_file'", (err, rows) => {
-            if (!err && rows && rows.length === 0) {
-                database.query("ALTER TABLE applications ADD COLUMN submitted_resume_file VARCHAR(255) DEFAULT NULL", () => {
-                    database.query("ALTER TABLE applications ADD COLUMN submitted_resume_original_name VARCHAR(255) DEFAULT NULL", () => {
-                        done();
-                    });
-                });
-            } else {
-                done();
-            }
-        });
-    }
-}
 
 // Start MySQL and the server only when running the application directly
 if (require.main === module) {
@@ -2556,18 +2512,15 @@ if (require.main === module) {
         }
 
         console.log("Connected to MySQL database!");
-        ensureNotificationsTable(db);
-        ensureMatchProfileTable(db);
+    
 
-        ensureSchema(db, () => {
-            // Start only in the real app; importing the server in tests starts no timer.
-            // Search and application writes also enforce deadlines between worker checks.
-            const stopDeadlineArchiver = startDeadlineArchiver(db);
-            const server = app.listen(PORT, () => {
-                console.log(`Server running at http://localhost:${PORT}`);
-            });
-            server.on("close", stopDeadlineArchiver);
+        // Start only in the real app; importing the server in tests starts no timer.
+        // Search and application writes also enforce deadlines between worker checks.
+        const stopDeadlineArchiver = startDeadlineArchiver(db);
+        const server = app.listen(PORT, () => {
+            console.log(`Server running at http://localhost:${PORT}`);
         });
+        server.on("close", stopDeadlineArchiver);
     });
 
 }
