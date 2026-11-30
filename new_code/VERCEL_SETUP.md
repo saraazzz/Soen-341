@@ -1,5 +1,9 @@
 # Vercel + TiDB + private object storage
 
+> **Current integration status — November 30:** Latest main (`dd78158`) and Angelina's reviewed fixes (`74ed3b2`) have been combined with Sara's release changes locally. The pending merge preserves MySQL sessions/TLS, R2 storage, local private-file protections, resume-builder ownership, and the shared AI reader/rate limit. Local Node 24 validation passed 186 Jest tests plus 45 Node tests (231 total). This supersedes earlier entries below saying these branches still need code integration. The merge is awaiting Sara's manual commit; no production deployment or hosted acceptance test is claimed.
+>
+> Still pending: Node 22 release validation, the documented dependency advisory, reviewed TiDB schema import, Vercel production configuration, live AI/browser checks, and persistence after redeployment. SQL migrations were reviewed but not executed as part of this merge.
+
 Target proposed with Sara on November 25: Vercel Hobby, MySQL-compatible TiDB Cloud Starter, and Cloudflare R2 Standard. Accounts are connected and the R2 adapter is implemented. Reviewed database migrations, integration with current main/Angie, and a live deployment remain pending. This guide does not authorize paid upgrades.
 
 ### Account progress — November 26
