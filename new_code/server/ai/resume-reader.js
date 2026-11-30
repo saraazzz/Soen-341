@@ -8,19 +8,18 @@ const fs = require('fs');
 const path = require('path');
 const WordExtractor = require('word-extractor');
 const { AiError } = require('./errors');
+const { isCloudFile } = require('../cloud-files');
+const { readCloudResumeParts } = require('../cloud-resume-reader');
+const { resolveProfileResume } = require('../application-resumes');
 
 const ALLOWED_EXTENSIONS = ['.pdf', '.doc', '.docx'];
 const DEFAULTS = { maxBytes: 10 * 1024 * 1024, maxTextChars: 100_000 };
 
-// Default location rule (same as the original feedback route): the stored
-// path is relative to ./public and must stay inside ./public/uploads.
-// If resumes move to private storage, pass your own resolvePath option.
+// Resolve private local resumes and legacy references through the same helper.
+// Cloud references are handled separately below.
 function defaultResolvePath(resumePath) {
-  const uploadsDir = path.resolve('public/uploads');
-  const file = path.resolve('public', resumePath);
-  return file.startsWith(uploadsDir + path.sep) ? file : null;
+  return resolveProfileResume(resumePath);
 }
-
 // Throws AiError (NO_RESUME, BAD_TYPE, NOT_FOUND, TOO_LARGE, UNREADABLE).
 // options: { maxBytes, maxTextChars, resolvePath(resumePath) -> absolute path | null }
 async function readResumeParts(resumePath, options = {}) {
@@ -31,6 +30,16 @@ async function readResumeParts(resumePath, options = {}) {
   const extension = path.extname(resumePath).toLowerCase();
   if (!ALLOWED_EXTENSIONS.includes(extension)) {
     throw new AiError('BAD_TYPE', 400, 'Your profile resume must be a PDF, DOC, or DOCX file.');
+  }
+
+  // Keep the same shared reader and feedback controls for local and R2 resumes.
+  if (isCloudFile(resumePath)) {
+    try {
+      const parts = await readCloudResumeParts(resumePath, maxTextChars, maxBytes);
+      return { parts, usedResume: true };
+    } catch {
+      throw new AiError('UNREADABLE', 400, 'Could not read your cloud resume. Try again or upload it again.');
+    }
   }
 
   const file = resolvePath(resumePath);

@@ -1,24 +1,11 @@
 require('dotenv').config();
 const mysql = require('mysql2/promise');
+const { databaseOptions } = require('./database-options');
 const pool = mysql.createPool({
-  host: process.env.DB_HOST || '127.0.0.1',
-  port: Number(process.env.DB_PORT || 3306),
-  user: process.env.DB_USER || 'root',
-  password: process.env.DB_PASSWORD || '',
-  database: process.env.DB_NAME || 'recruiting_website',
+  ...databaseOptions(),
   waitForConnections: true,
-  connectionLimit: 10
+  connectionLimit: process.env.VERCEL === '1' ? 2 : 10,
+  ...(process.env.VERCEL === '1' ? { maxIdle: 0, idleTimeout: 1000 } : {})
 });
-
-pool.query(`
-  CREATE TABLE IF NOT EXISTS resumes (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    title VARCHAR(255),
-    template VARCHAR(50) DEFAULT 'modern',
-    data JSON NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-  )
-`).catch(() => {});
-
+// Apply reviewed migrations explicitly, both locally and on the host.
 module.exports = { pool };

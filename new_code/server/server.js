@@ -6,12 +6,22 @@ const fs = require("fs");
 const path = require("path");
 
 const bcrypt = require("bcrypt");
-const session = require("express-session");
+const { readRuntimeConfig } = require("./runtime-config");
+const { databaseOptions } = require("./database-options");
+const { createSessionResources, establishSession } = require("./session-config");
+const { createMaintenanceHandler } = require("./maintenance");
 
+const { enabled: cloudEnabled, isCloudFile, cloudFiles, UPLOAD_BYTES } = require("./cloud-files");
 const multer = require("multer");
 const mammoth = require("mammoth");
 const WordExtractor = require("word-extractor");
 const APPLICATION_UPLOAD_DIR = path.join(__dirname, "private", "application-resumes");
+const requireLogin = (req, res, next) => {
+    if (!req.session?.userId) {
+        return res.status(401).json({ message: "Please log in first." });
+    }
+    next();
+};
 const storage = multer.diskStorage({
     destination: "public/uploads/",
     filename: (req, file, cb) => {
@@ -19,9 +29,41 @@ const storage = multer.diskStorage({
         cb(null, `${Date.now()}-${file.fieldname}${ext}`);
     }
 });
-const upload = multer({ storage });
+const upload = multer({
+    storage,
+    limits: { fileSize: 5 * 1024 * 1024 }, // 5 MB max
+    fileFilter: (req, file, cb) => {
+        const allowedExtensions = ['.png', '.jpg', '.jpeg', '.webp'];
+        const ext = path.extname(file.originalname).toLowerCase();
+        if (!allowedExtensions.includes(ext) || !file.mimetype.startsWith('image/')) {
+            const error = new Error('Only image files (PNG, JPG, JPEG, WEBP) are allowed.');
+            error.code = 'INVALID_FILE_TYPE';
+            return cb(error, false);
+        }
+        cb(null, true);
+    }
+});
+
+const handleAvatarUpload = (req, res, next) => {
+    upload.single('avatar')(req, res, (err) => {
+        if (err) {
+            if (err.code === 'LIMIT_FILE_SIZE') {
+                return res.status(400).json({ message: 'Profile picture must be 5 MB or smaller.' });
+            }
+            if (err.code === 'INVALID_FILE_TYPE') {
+                return res.status(400).json({ message: err.message });
+            }
+            return res.status(400).json({ message: 'Could not upload profile picture.' });
+        }
+        next();
+    });
+};
 const resumeStorage = multer.diskStorage({
-    destination: "public/uploads/",
+    destination: (req, file, cb) => {
+        fs.mkdir(PROFILE_RESUME_DIR, { recursive: true }, (err) => {
+            cb(err, PROFILE_RESUME_DIR);
+        });
+    },
     filename: (req, file, cb) => {
         const originalName = path.basename(file.originalname);
         const extension = path.extname(originalName);
@@ -29,7 +71,35 @@ const resumeStorage = multer.diskStorage({
         cb(null, `${Date.now()}-${baseName || file.fieldname}${extension}`);
     }
 });
-const resumeUpload = multer({ storage: resumeStorage });
+const resumeUpload = multer({
+    storage: resumeStorage,
+    limits: { fileSize: 10 * 1024 * 1024 }, // 10 MB max
+    fileFilter: (req, file, cb) => {
+        const allowedExtensions = ['.pdf', '.doc', '.docx'];
+        const ext = path.extname(file.originalname).toLowerCase();
+        if (!allowedExtensions.includes(ext)) {
+            const error = new Error('Your profile resume must be a PDF, DOC, or DOCX file.');
+            error.code = 'INVALID_FILE_TYPE';
+            return cb(error, false);
+        }
+        cb(null, true);
+    }
+});
+
+const handleResumeUpload = (req, res, next) => {
+    resumeUpload.single('resume')(req, res, (err) => {
+        if (err) {
+            if (err.code === 'LIMIT_FILE_SIZE') {
+                return res.status(400).json({ message: 'Resume must be 10 MB or smaller.' });
+            }
+            if (err.code === 'INVALID_FILE_TYPE') {
+                return res.status(400).json({ message: err.message });
+            }
+            return res.status(400).json({ message: 'Could not upload resume.' });
+        }
+        next();
+    });
+};
 const applicationUploadStorage = multer.diskStorage({
     destination: (req, file, callback) => {
         fs.mkdir(APPLICATION_UPLOAD_DIR, { recursive: true }, (error) => {
@@ -44,18 +114,20 @@ const applicationUploadStorage = multer.diskStorage({
     }
 });
 const applicationUpload = multer({
-    storage: applicationUploadStorage,
-    limits: { fileSize: 10 * 1024 * 1024 }
+    storage: cloudEnabled() ? multer.memoryStorage() : applicationUploadStorage,
+    limits: { fileSize: cloudEnabled() ? UPLOAD_BYTES : 10 * 1024 * 1024, files: 2, fields: 30, fieldSize: 16000 }
 }).fields([
     { name: "resume", maxCount: 1 },
     { name: "coverLetter", maxCount: 1 }
 ]);
 const handleApplicationUploads = (req, res, next) => {
+    if (!req.session?.userId) return res.status(401).json({ message: "Not logged in." });
+    if (req.session.role !== "job_seeker") return res.status(403).json({ message: "Only job seekers can apply for jobs." });
     applicationUpload(req, res, (error) => {
         if (error) {
             console.error("Application document upload error:", error);
             const message = error.code === "LIMIT_FILE_SIZE"
-                ? "Each application document must be 10 MB or smaller."
+                ? `Each application document must be ${cloudEnabled() ? 1.5 : 10} MB or smaller.`
                 : error instanceof multer.MulterError
                     ? "The application documents could not be uploaded."
                     : "Could not process application documents.";
@@ -67,13 +139,18 @@ const handleApplicationUploads = (req, res, next) => {
 const {
     PUBLIC_DIR,
     APPLICATION_RESUME_DIR,
+    PROFILE_RESUME_DIR,
+    resolveProfileResume,
+    migrateLegacyProfileResumes,
     snapshotProfileResume,
     storeUploadedFile,
     resolveStoredResume,
     resolveStoredApplicationDocument,
     removeStoredResume,
-    unlinkPublicUpload
+    unlinkPublicUpload,
+    unlinkProfileResume
 } = require("./application-resumes");
+migrateLegacyProfileResumes();
 const {
     authorizeSeeker,
     authorizeEmployer,
@@ -91,42 +168,70 @@ const {
     EMPLOYER_ADDITIONAL_DOCUMENT_SQL
 } = require("./application-metrics");
 const {
-    ensureNotificationsTable,
     createNotification,
     checkAndNotifyDeadlines
 } = require("./notifications");
 const { parseDeadline } = require("./posting-deadlines");
 const { startDeadlineArchiver } = require("./deadline-archiver");
-const { ensureMatchProfileTable } = require("./job-matching");
 const app = express();
-const PORT = 3000;
+const runtime = readRuntimeConfig();
+const PORT = runtime.port;
+const sessionResources = createSessionResources(runtime);
+app.locals.prepareSessionStore = () => sessionResources.ready();
+app.set("trust proxy", runtime.trustProxy);
+
+// Liveness does not need a database or an authenticated session.
+app.get("/health/live", (req, res) => res.json({ status: "ok" }));
+app.get("/health/ready", (req, res) => {
+    db.query({ sql: "SELECT 1", timeout: 3000 }, (error) => {
+        res.set("Cache-Control", "no-store");
+        res.status(error ? 503 : 200).json({ status: error ? "unavailable" : "ready" });
+    });
+});
+// The scheduler authenticates with its own secret, without creating a session.
+app.get("/api/internal/maintenance", (req, res) => createMaintenanceHandler(db, {
+    secret: process.env.CRON_SECRET,
+    mysqlSessions: runtime.sessionStore === "mysql"
+})(req, res));
 
 // Middleware
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
+
+
+app.use(sessionResources.middleware);
+// Resume ownership checks need the identity established by session middleware.
 app.use('/api/resumes', require('./routes/resumes'));
-
-
-app.use(session({
-    secret: "careerconnect-secret",
-    resave: false,
-    saveUninitialized: false,
-}));
+app.use("/api", require("./routes/cloud-profile"));
+app.get("/api/storage/config", (req, res) => res.json({ maxUploadBytes: cloudEnabled() ? UPLOAD_BYTES : 10 * 1024 * 1024 }));
 app.use('/api/feedback', require('./routes/feedback'));
 app.use('/api/job-matching', require('./routes/job-matching'));
+
+// Block direct public HTTP access to any legacy resume files in public/uploads/ (including URL-encoded)
+app.use('/uploads', (req, res, next) => {
+    let decodedPath;
+    try {
+        decodedPath = decodeURIComponent(req.path);
+    } catch {
+        return res.status(400).json({ message: 'Invalid path.' });
+    }
+    if (/\.(pdf|docx?)$/i.test(decodedPath)) {
+        return res.status(403).json({ message: 'Resumes are private. Please use the authorized route.' });
+    }
+    next();
+});
+
 
 // Serve frontend files
 app.use(express.static("public"));
 
 
  // MySQL connection
-const db = mysql.createConnection({
-    host: process.env.DB_HOST || "127.0.0.1",
-    port: Number(process.env.DB_PORT || 3306),
-    user: process.env.DB_USER || "root",
-    password: process.env.DB_PASSWORD || "",
-    database: process.env.DB_NAME || "recruiting_website"
-});
+// A function instance can process concurrent requests and outlive an idle
+// database connection. A small pool replaces closed connections on Vercel.
+const db = process.env.VERCEL === "1"
+    ? mysql.createPool({ ...databaseOptions(), connectionLimit: 2, maxIdle: 0, idleTimeout: 1000 })
+    : mysql.createConnection(databaseOptions());
 
 app.set("db", db);
 
@@ -146,9 +251,8 @@ app.get('/api/profile/resume/preview', (req, res) => {
                 return res.status(400).send('Only DOC and DOCX files use this preview.');
             }
 
-            const uploadsDir = path.resolve('public/uploads');
-            const file = path.resolve('public', resumePath);
-            if (!file.startsWith(uploadsDir + path.sep) || !fs.existsSync(file)) {
+            const file = resolveProfileResume(resumePath);
+            if (!file) {
                 return res.status(404).send('Your resume file could not be found.');
             }
             if (fs.statSync(file).size > 10 * 1024 * 1024) {
@@ -187,6 +291,23 @@ h1,h2,h3{line-height:1.25}p{margin:0 0 12px}ul,ol{padding-left:24px}table{width:
             console.error('Resume preview error:', previewError);
             res.status(422).send('Could not render this Word resume. Try saving it again as DOCX or PDF.');
         }
+    });
+});
+// Securely serve the candidate's profile resume (PDF) behind authentication
+app.get('/api/profile/resume', (req, res) => {
+    if (!req.session.userId) return res.status(401).json({ message: 'Please log in first.' });
+    if (req.session.role !== 'job_seeker') return res.status(403).json({ message: 'Only job seekers can access this resume.' });
+
+    db.query('SELECT resume_path FROM job_seeker_profiles WHERE user_id = ?', [req.session.userId], (err, rows) => {
+        if (err) return res.status(500).json({ message: 'Error retrieving resume.' });
+        const resumePath = rows[0]?.resume_path;
+        if (!resumePath) return res.status(404).json({ message: 'No resume found.' });
+
+        const file = resolveProfileResume(resumePath);
+        if (!file) return res.status(404).json({ message: 'Resume file could not be found.' });
+
+        res.set("Cache-Control", "private, no-store");
+        res.sendFile(path.basename(file), { root: path.dirname(file) });
     });
 });
 
@@ -259,14 +380,7 @@ app.post("/api/register/job-seeker", async (req, res) => {
                             });
                         }
 
-                        req.session.userId = userId;
-                        req.session.role = "job_seeker";
-
-                        console.log("New Job Seeker account created!");
-                        console.log("Email:", email);
-                        console.log("User ID:", userId);
-
-                        res.json({
+                        establishSession(req, res, userId, "job_seeker", {
                             message: "Job Seeker account created successfully!"
                         });
                     }
@@ -343,14 +457,7 @@ app.post("/api/register/employer", async (req, res) => {
                             });
                         }
 
-                        req.session.userId = userId;
-                        req.session.role = "employer";
-
-                        console.log("New Employer account created!");
-                        console.log("Email:", email);
-                        console.log("User ID:", userId);
-
-                        res.json({
+                        establishSession(req, res, userId, "employer", {
                             message: "Employer account created successfully!"
                         });
                     }
@@ -409,15 +516,7 @@ app.post("/api/login", (req, res) => {
             });
         }
 
-        // Save the user's ID and role in the session
-        req.session.userId = user.id;
-        req.session.role = user.role;
-
-        console.log("User logged in!");
-        console.log("User ID:", user.id);
-        console.log("Role:", user.role);
-
-        res.json({
+        establishSession(req, res, user.id, user.role, {
             message: "Login successful!",
             role: user.role
         });
@@ -785,7 +884,7 @@ app.put("/api/profile", (req, res) => {
         }
     );
 });
- 
+
 
 
  // ==========================================
@@ -1070,7 +1169,7 @@ app.delete("/api/settings/account", (req, res) => {
 
 // Create a new job posting (Recruiter only!)
 app.post("/api/jobs", (req, res) => {
-    
+
     //Authentification check
     if (!req.session.userId) {
         return res.status(401).json({
@@ -1082,7 +1181,7 @@ app.post("/api/jobs", (req, res) => {
             message: "Access denied. Only employers can create job postings."
         });
     }
-    
+
     const{
         title,
         company,
@@ -1135,13 +1234,13 @@ app.post("/api/jobs", (req, res) => {
         if (error){
 
         console.error("Error creating job posting:", error);
-                               
+
                             return res.status(500).json({
                                 message: "Could not create job posting due to database error."
                             });
                         }
 
-    
+
              else {
                 console.log("New job posting created!");
                 console.log("Job ID:", result.insertId);
@@ -1155,9 +1254,9 @@ app.post("/api/jobs", (req, res) => {
         }
     );
 });
- 
 
-    
+
+
 
 // Archiving preserves the job row and its applications. Only its owner may archive it.
 app.put("/api/jobs/:id/archive", (req, res) => {
@@ -1397,38 +1496,40 @@ app.get("/api/jobs/:id", (req, res) => {
     });
 });
 
-app.post("/api/applications", handleApplicationUploads, (req, res) => {
+app.post("/api/applications", handleApplicationUploads, async (req, res) => {
     const body = req.body && typeof req.body === "object" ? req.body : {};
     const uploadedResume = req.files?.resume?.[0];
     const uploadedCoverLetter = req.files?.coverLetter?.[0];
     let unattachedFiles = [uploadedResume?.path, uploadedCoverLetter?.path].filter(Boolean);
     let unattachedPrivateFiles = [];
-    const discardUnattachedFiles = () => {
+    const discardUnattachedFiles = async () => {
         unattachedFiles.forEach((filePath) => {
             fs.unlink(filePath, (error) => {
                 if (error) console.error("Could not remove unused application document:", error);
             });
         });
         unattachedFiles = [];
-        unattachedPrivateFiles.forEach((fileName) => {
+        await Promise.all(unattachedPrivateFiles.map(async (fileName) => {
             try {
-                removeStoredResume(fileName, APPLICATION_RESUME_DIR);
+                if (isCloudFile(fileName)) {
+                    await cloudFiles().remove(fileName).catch(() => console.error("Unused cloud attachment needs cleanup."));
+                } else removeStoredResume(fileName, APPLICATION_RESUME_DIR);
             } catch (error) {
                 console.error("Could not remove unused private application document:", error);
             }
-        });
+        }));
         unattachedPrivateFiles = [];
     };
 
     if (!req.session.userId) {
-        discardUnattachedFiles();
+        await discardUnattachedFiles();
         return res.status(401).json({
             message: "Not logged in."
         });
     }
 
     if (req.session.role !== "job_seeker") {
-        discardUnattachedFiles();
+        await discardUnattachedFiles();
         return res.status(403).json({
             message: "Only job seekers can apply for jobs."
         });
@@ -1471,7 +1572,7 @@ app.post("/api/applications", handleApplicationUploads, (req, res) => {
 
     for (const [field, value] of Object.entries(applicationFields)) {
         if (typeof value !== "string" || value.trim().length > fieldLimits[field]) {
-            discardUnattachedFiles();
+            await discardUnattachedFiles();
             return res.status(400).json({ message: `Please check the ${field} field.` });
         }
         applicationFields[field] = value.trim();
@@ -1479,7 +1580,7 @@ app.post("/api/applications", handleApplicationUploads, (req, res) => {
 
     if (!applicationFields.firstName || !applicationFields.lastName
         || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(applicationFields.email)) {
-        discardUnattachedFiles();
+        await discardUnattachedFiles();
         return res.status(400).json({
             message: "First name, last name, and a valid email address are required."
         });
@@ -1487,7 +1588,7 @@ app.post("/api/applications", handleApplicationUploads, (req, res) => {
     if (applicationFields.workAuthorization
         && !["authorized_no_sponsorship", "authorized_sponsorship", "not_authorized"]
             .includes(applicationFields.workAuthorization)) {
-        discardUnattachedFiles();
+        await discardUnattachedFiles();
         return res.status(400).json({ message: "Choose a valid work authorization option." });
     }
 
@@ -1497,11 +1598,11 @@ app.post("/api/applications", handleApplicationUploads, (req, res) => {
             try {
                 url = new URL(applicationFields[field]);
             } catch {
-                discardUnattachedFiles();
+                await discardUnattachedFiles();
                 return res.status(400).json({ message: `Enter a valid ${field === "linkedinUrl" ? "LinkedIn" : "portfolio"} URL.` });
             }
             if (!["http:", "https:"].includes(url.protocol)) {
-                discardUnattachedFiles();
+                await discardUnattachedFiles();
                 return res.status(400).json({ message: "Professional links must use HTTP or HTTPS." });
             }
         }
@@ -1512,7 +1613,7 @@ app.post("/api/applications", handleApplicationUploads, (req, res) => {
         if (!/^\d{4}-\d{2}-\d{2}$/.test(applicationFields.availabilityDate)
             || Number.isNaN(parsedDate.getTime())
             || parsedDate.toISOString().slice(0, 10) !== applicationFields.availabilityDate) {
-            discardUnattachedFiles();
+            await discardUnattachedFiles();
             return res.status(400).json({ message: "Enter a valid earliest start date." });
         }
     }
@@ -1524,21 +1625,21 @@ app.post("/api/applications", handleApplicationUploads, (req, res) => {
         || (hasSalaryMin && (!salaryPattern.test(applicationFields.salaryMin)
             || !salaryPattern.test(applicationFields.salaryMax)
             || Number(applicationFields.salaryMin) > Number(applicationFields.salaryMax)))) {
-        discardUnattachedFiles();
+        await discardUnattachedFiles();
         return res.status(400).json({
             message: "Enter a valid salary range with a minimum no greater than the maximum."
         });
     }
 
     if (!Number.isInteger(jobId) || jobId <= 0) {
-        discardUnattachedFiles();
+        await discardUnattachedFiles();
         return res.status(400).json({
             message: "A valid job is required."
         });
     }
 
     if (coverNote.length > 2000) {
-        discardUnattachedFiles();
+        await discardUnattachedFiles();
         return res.status(400).json({
             message: "The note must be 2000 characters or fewer."
         });
@@ -1546,24 +1647,24 @@ app.post("/api/applications", handleApplicationUploads, (req, res) => {
 
     const resumeChoice = body.resumeChoice || "profile";
     if (!["profile", "upload"].includes(resumeChoice)) {
-        discardUnattachedFiles();
+        await discardUnattachedFiles();
         return res.status(400).json({ message: "Choose a valid resume option." });
     }
     if (resumeChoice === "upload") {
         const extension = uploadedResume && path.extname(uploadedResume.originalname).toLowerCase();
         if (!uploadedResume || ![".pdf", ".doc", ".docx"].includes(extension)) {
-            discardUnattachedFiles();
+            await discardUnattachedFiles();
             return res.status(400).json({ message: "Please upload a PDF, DOC, or DOCX resume." });
         }
     } else if (uploadedResume) {
-        discardUnattachedFiles();
+        await discardUnattachedFiles();
         return res.status(400).json({
             message: "An uploaded file does not match the selected resume option."
         });
     }
     if (uploadedCoverLetter
         && ![".pdf", ".doc", ".docx"].includes(path.extname(uploadedCoverLetter.originalname).toLowerCase())) {
-        discardUnattachedFiles();
+        await discardUnattachedFiles();
         return res.status(400).json({ message: "Additional documents must be PDF, DOC, or DOCX files." });
     }
 
@@ -1576,17 +1677,17 @@ app.post("/api/applications", handleApplicationUploads, (req, res) => {
     WHERE id = ?
 `;
 
-    db.query(jobSql, [jobId], (jobError, jobs) => {
+    db.query(jobSql, [jobId], async (jobError, jobs) => {
         if (jobError) {
             console.error("Job lookup error:", jobError);
-            discardUnattachedFiles();
+            await discardUnattachedFiles();
             return res.status(500).json({
                 message: "Could not submit application."
             });
         }
 
         if (jobs.length === 0) {
-            discardUnattachedFiles();
+            await discardUnattachedFiles();
             return res.status(404).json({
                 message: "That job posting could not be found."
             });
@@ -1638,9 +1739,9 @@ app.post("/api/applications", handleApplicationUploads, (req, res) => {
                     snapshot.originalName,
                     jobId
                 ],
-                (insertError, result) => {
+                async (insertError, result) => {
                     if (insertError) {
-                        discardUnattachedFiles();
+                        await discardUnattachedFiles();
                         if (insertError.code === "ER_DUP_ENTRY") {
                             return res.status(409).json({
                                 message: "You have already applied to this job."
@@ -1654,7 +1755,7 @@ app.post("/api/applications", handleApplicationUploads, (req, res) => {
                     }
 
                     if (!result.affectedRows) {
-                        discardUnattachedFiles();
+                        await discardUnattachedFiles();
                         return res.status(409).json({
                             code: "POSTING_UNAVAILABLE",
                             message: "This posting is no longer available for applications."
@@ -1688,7 +1789,7 @@ createNotification(db, {
         };
 
         if (jobs[0].archived_at || jobs[0].deadline_passed) {
-            discardUnattachedFiles();
+            await discardUnattachedFiles();
             return res.status(409).json({
                 code: "POSTING_UNAVAILABLE",
                 message: "This posting is archived or its deadline has passed and no longer accepts applications."
@@ -1698,7 +1799,7 @@ createNotification(db, {
         let coverLetterPath = null;
         if (uploadedCoverLetter) {
             try {
-                const storedCoverLetter = storeUploadedFile({
+                const storedCoverLetter = cloudEnabled() ? { file: await cloudFiles().put(uploadedCoverLetter.buffer, uploadedCoverLetter.originalname, "applications"), originalName: uploadedCoverLetter.originalname } : storeUploadedFile({
                     sourcePath: uploadedCoverLetter.path,
                     destinationRoot: APPLICATION_RESUME_DIR,
                     originalName: uploadedCoverLetter.originalname
@@ -1708,7 +1809,7 @@ createNotification(db, {
                 unattachedFiles = unattachedFiles.filter((filePath) => filePath !== uploadedCoverLetter.path);
             } catch (storageError) {
                 console.error("Additional document storage error:", storageError);
-                discardUnattachedFiles();
+                await discardUnattachedFiles();
                 return res.status(500).json({
                     message: "Could not attach the additional document."
                 });
@@ -1718,14 +1819,14 @@ createNotification(db, {
         if (resumeChoice === "upload") {
             let snapshot;
             try {
-                snapshot = storeUploadedFile({
+                snapshot = cloudEnabled() ? { file: await cloudFiles().put(uploadedResume.buffer, uploadedResume.originalname, "applications"), originalName: uploadedResume.originalname } : storeUploadedFile({
                     sourcePath: uploadedResume.path,
                     destinationRoot: APPLICATION_RESUME_DIR,
                     originalName: uploadedResume.originalname
                 });
             } catch (snapshotError) {
                 console.error("Uploaded resume storage error:", snapshotError);
-                discardUnattachedFiles();
+                await discardUnattachedFiles();
                 return res.status(500).json({
                     message: "Could not attach your resume."
                 });
@@ -1738,10 +1839,11 @@ createNotification(db, {
         db.query(
             "SELECT resume_path FROM job_seeker_profiles WHERE user_id = ?",
             [req.session.userId],
-            (resumeError, profiles) => {
+            async (resumeError, profiles) => {
 
                 if (resumeError) {
                     console.error("Resume lookup error:", resumeError);
+                    await discardUnattachedFiles();
 
                     return res.status(500).json({
                         message: "Could not submit application."
@@ -1751,21 +1853,23 @@ createNotification(db, {
                 let snapshot;
 
                 try {
-                    snapshot = snapshotProfileResume({
+                    const reference = profiles[0]?.resume_path;
+                    snapshot = isCloudFile(reference) ? await cloudFiles().snapshot(reference)
+                        : cloudEnabled() && reference ? { missing: true } : snapshotProfileResume({
                         sourceRelativePath: profiles[0] && profiles[0].resume_path,
                         sourceRoot: PUBLIC_DIR,
                         destinationRoot: APPLICATION_RESUME_DIR
                     });
                 } catch (snapshotError) {
                     console.error("Resume snapshot error:", snapshotError);
-                    discardUnattachedFiles();
+                    await discardUnattachedFiles();
                     return res.status(500).json({
                         message: "Could not submit application."
                     });
                 }
 
                 if (snapshot.missing) {
-                    discardUnattachedFiles();
+                    await discardUnattachedFiles();
                     return res.status(400).json({
                         message: "Your profile resume could not be found. Upload it again or choose a file."
                     });
@@ -1885,8 +1989,17 @@ app.get("/api/applications/:id", (req, res) => {
     );
 });
 
+// Only call after checking application ownership. Client-supplied keys are never used.
+async function sendCloudDocument(res, reference, name) {
+    if (!reference.startsWith('r2/applications/')) return res.sendStatus(404);
+    try {
+        res.set('Cache-Control', 'private, no-store');
+        return res.redirect(await cloudFiles().url(reference, name));
+    } catch { return res.status(503).json({ message: 'Could not open that document. Please try again.' }); }
+}
+
 function sendSubmittedResume(req, res, sql, params, audience) {
-    db.query(sql, params, (error, results) => {
+    db.query(sql, params, async (error, results) => {
 
         if (error) {
             console.error("Submitted resume lookup error:", error);
@@ -1905,6 +2018,7 @@ function sendSubmittedResume(req, res, sql, params, audience) {
             });
         }
 
+        if (isCloudFile(row.submitted_resume_file)) return sendCloudDocument(res, row.submitted_resume_file, row.submitted_resume_original_name);
         const filePath = resolveStoredResume(row.submitted_resume_file, APPLICATION_RESUME_DIR);
 
         if (!filePath) {
@@ -1914,7 +2028,11 @@ function sendSubmittedResume(req, res, sql, params, audience) {
         }
 
         res.set("Cache-Control", "private, no-store");
-        res.download(filePath, row.submitted_resume_original_name || "resume");
+        // The resolver already validated this file. Anchor downloads to its
+        // directory so a hidden parent checkout folder is not treated as a file.
+        res.download(path.basename(filePath), row.submitted_resume_original_name || "resume", {
+            root: path.dirname(filePath)
+        });
     });
 }
 
@@ -2037,6 +2155,7 @@ app.get("/api/employer/applications/:id/additional-document", (req, res) => {
                 });
             }
 
+            if (isCloudFile(row.cover_letter_path)) return sendCloudDocument(res, row.cover_letter_path);
             const filePath = resolveStoredApplicationDocument(
                 row.cover_letter_path,
                 APPLICATION_RESUME_DIR,
@@ -2052,7 +2171,7 @@ app.get("/api/employer/applications/:id/additional-document", (req, res) => {
                 .replace(/^\d+-[0-9a-f]{16}-/i, "")
                 .replace(/^\d+-/, "") || "additional-document";
             res.set("Cache-Control", "private, no-store");
-            res.download(filePath, fileName);
+            res.download(path.basename(filePath), fileName, { root: path.dirname(filePath) });
         }
     );
 });
@@ -2201,7 +2320,7 @@ app.post("/api/logout", (req, res) => {
 });
 
 // Handle profile picture upload (Both Roles)
-app.post('/api/profile/avatar', upload.single('avatar'), (req, res) => {
+app.post('/api/profile/avatar', requireLogin, handleAvatarUpload, (req, res) => {
     if (!req.session.userId) return res.status(401).json({ message: 'Please log in first.' });
     if (!req.file) return res.status(400).json({ message: 'No file uploaded.' });
 
@@ -2209,13 +2328,17 @@ app.post('/api/profile/avatar', upload.single('avatar'), (req, res) => {
 
     db.query(`SELECT profile_picture FROM ${table} WHERE user_id = ?`, [req.session.userId], (err, rows) => {
         const oldPicture = rows[0]?.profile_picture;
-        if (oldPicture && oldPicture !== 'images/default.png') {
-            fs.unlink(path.join('public', oldPicture), () => {});
-        }
-
         const filePath = `uploads/${req.file.filename}`;
-        db.query(`UPDATE ${table} SET profile_picture = ? WHERE user_id = ?`, [filePath, req.session.userId], (err) => {
+        db.query(`UPDATE ${table} SET profile_picture = ? WHERE user_id = ?`, [filePath, req.session.userId], (updateErr) => {
+            if (updateErr) {
+                // DB update failed: delete the newly uploaded file and keep the old picture
+                fs.unlink(req.file.path, () => {});
+                return res.status(500).json({ message: 'Error updating profile picture.' });
+            }
             if (err) return res.status(500).json({ message: 'Error updating profile picture.' });
+            if (oldPicture && oldPicture !== 'images/default.png') {
+            fs.unlink(path.join('public', oldPicture), () => {});
+            }
             res.json({ profile_picture: filePath });
         });
     });
@@ -2241,25 +2364,30 @@ app.delete('/api/profile/avatar', (req, res) => {
 });
 
 // Upload resume
-app.post('/api/profile/resume', resumeUpload.single('resume'), (req, res) => {
+app.post('/api/profile/resume', requireLogin, handleResumeUpload, (req, res) => {
     if (!req.session.userId) return res.status(401).json({ message: 'Please log in first.' });
     if (!req.file) return res.status(400).json({ message: 'No file uploaded.' });
 
     // Delete old resume file if one exists
     db.query('SELECT resume_path FROM job_seeker_profiles WHERE user_id = ?', [req.session.userId], (err, rows) => {
         const oldResume = rows[0]?.resume_path;
-        // Remove only the profile file. Submitted application copies live outside public/.
-        if (oldResume) {
-            unlinkPublicUpload(oldResume, PUBLIC_DIR);
-        }
+
 
         // Save new resume path to MySQL
-        const filePath = `uploads/${req.file.filename}`;
+        const filePath = req.file.filename;
         db.query(
             'UPDATE job_seeker_profiles SET resume_path = ? WHERE user_id = ?',
             [filePath, req.session.userId],
             (err) => {
-                if (err) return res.status(500).json({ message: 'Error saving resume.' });
+                if (err) {
+                    fs.unlink(req.file.path, () => {});
+                    return res.status(500).json({ message: 'Error saving resume.' });
+                }
+                // Remove only the profile file. Submitted application copies live outside public/.
+                if (oldResume) {
+                unlinkProfileResume(oldResume);
+                }
+
                 res.json({ message: 'Resume uploaded successfully!', resume_path: filePath });
             }
         );
@@ -2273,7 +2401,7 @@ app.delete('/api/profile/resume', (req, res) => {
     db.query('SELECT resume_path FROM job_seeker_profiles WHERE user_id = ?', [req.session.userId], (err, rows) => {
         const resumePath = rows[0]?.resume_path;
         if (resumePath) {
-            unlinkPublicUpload(resumePath, PUBLIC_DIR);
+            unlinkProfileResume(resumePath);
         }
 
         db.query('UPDATE job_seeker_profiles SET resume_path = NULL WHERE user_id = ?', [req.session.userId], (err) => {
@@ -2283,16 +2411,49 @@ app.delete('/api/profile/resume', (req, res) => {
     });
 });
 
-// Allow employers to view any candidate's profile & resume
+// Restrict candidate profile access to authorized employers only
 app.get('/api/candidates/:id', (req, res) => {
-    db.query('SELECT first_name, last_name, about, profile_picture, resume_path FROM job_seeker_profiles WHERE user_id = ?', 
-        [req.params.id], (err, rows) => {
-            if (err || !rows.length) return res.status(404).json({ message: 'Candidate not found.' });
-            res.json(rows[0]);
-        }
-    );
-});
+    // 1. Must be logged in as an employer
+    const denied = authorizeEmployer(req.session);
+    if (denied) {
+        return res.status(denied.status).json({ message: denied.message });
+    }
 
+    const candidateId = Number(req.params.id);
+    if (!Number.isInteger(candidateId) || candidateId <= 0) {
+        return res.status(400).json({ message: "Invalid candidate ID." });
+    }
+
+    // 2. Check relationship: did this candidate apply to any job owned by this employer?
+    const relationshipSql = `
+        SELECT 1 FROM applications a
+        JOIN jobs j ON a.job_id = j.id
+        WHERE a.job_seeker_id = ? AND j.employer_id = ?
+        LIMIT 1
+    `;
+
+    db.query(relationshipSql, [candidateId, req.session.userId], (relErr, relRows) => {
+        if (relErr) {
+            return res.status(500).json({ message: "Database error checking authorization." });
+        }
+        if (!relRows.length) {
+            return res.status(403).json({ message: "You are not authorized to view this candidate." });
+        }
+
+        // 3. Return only necessary info (omit resume_path to prevent file path leakage)
+        const profileSql = `
+            SELECT first_name, last_name, about, profile_picture
+            FROM job_seeker_profiles
+            WHERE user_id = ?
+        `;
+        db.query(profileSql, [candidateId], (err, rows) => {
+            if (err || !rows.length) {
+                return res.status(404).json({ message: "Candidate profile not found." });
+            }
+            res.json(rows[0]);
+        });
+    });
+});
 // ==========================================
 // Notifications & Reminders API
 // ==========================================
@@ -2375,71 +2536,55 @@ app.put("/api/notifications/read-all", (req, res) => {
     });
 });
 
-function ensureSchema(database, done) {
-    database.query("SHOW COLUMNS FROM jobs LIKE 'archived_at'", (err, rows) => {
-        if (!err && rows && rows.length === 0) {
-            database.query("ALTER TABLE jobs ADD COLUMN archived_at TIMESTAMP NULL DEFAULT NULL", () => {
-                checkDeadline();
-            });
-        } else {
-            checkDeadline();
-        }
-    });
 
-    function checkDeadline() {
-        database.query("SHOW COLUMNS FROM jobs LIKE 'deadline_at'", (err, rows) => {
-            if (!err && rows && rows.length === 0) {
-                database.query("ALTER TABLE jobs ADD COLUMN deadline_at DATETIME NULL DEFAULT NULL", () => {
-                    database.query("CREATE INDEX jobs_deadline_at ON jobs (deadline_at)", () => {
-                        checkAppResumes();
-                    });
-                });
-            } else {
-                checkAppResumes();
-            }
-        });
+
+
+// Start connections/listening only in the real app, not when API tests import it.
+if (require.main === module && process.env.VERCEL !== "1") {
+    const { pool: resumePool } = require("./db");
+    async function closeConnections() {
+        await Promise.allSettled([
+            sessionResources.close(),
+            resumePool.end(),
+            new Promise(resolve => db.end(resolve))
+        ]);
     }
-
-    function checkAppResumes() {
-        database.query("SHOW COLUMNS FROM applications LIKE 'submitted_resume_file'", (err, rows) => {
-            if (!err && rows && rows.length === 0) {
-                database.query("ALTER TABLE applications ADD COLUMN submitted_resume_file VARCHAR(255) DEFAULT NULL", () => {
-                    database.query("ALTER TABLE applications ADD COLUMN submitted_resume_original_name VARCHAR(255) DEFAULT NULL", () => {
-                        done();
-                    });
-                });
-            } else {
-                done();
-            }
-        });
+    async function startupFailed() {
+        console.error("Startup failed. Check database access and apply deployment/sessions.sql when using MySQL sessions.");
+        process.exitCode = 1;
+        await closeConnections();
     }
-}
-
-// Start MySQL and the server only when running the application directly
-if (require.main === module) {
-
-    db.connect((error) => {
-        if (error) {
-            console.error("MySQL connection failed:", error);
-            return;
+    db.connect(async (error) => {
+        if (error) return startupFailed();
+        try {
+            await sessionResources.ready();
+        } catch {
+            return startupFailed();
         }
-
         console.log("Connected to MySQL database!");
-        ensureNotificationsTable(db);
-        ensureMatchProfileTable(db);
-
-        ensureSchema(db, () => {
-            // Start only in the real app; importing the server in tests starts no timer.
-            // Search and application writes also enforce deadlines between worker checks.
-            const stopDeadlineArchiver = startDeadlineArchiver(db);
-            const server = app.listen(PORT, () => {
-                console.log(`Server running at http://localhost:${PORT}`);
-            });
-            server.on("close", stopDeadlineArchiver);
+        const stopDeadlineArchiver = startDeadlineArchiver(db);
+        const server = app.listen(PORT, "0.0.0.0", () => {
+            console.log(`CareerConnect listening on port ${PORT}`);
         });
+        server.on("close", stopDeadlineArchiver);
+        server.on("error", () => { stopDeadlineArchiver(); startupFailed(); });
+        let stopping = false;
+        function shutdown() {
+            if (stopping) return;
+            stopping = true;
+            stopDeadlineArchiver();
+            // Let in-flight requests finish before closing their DB connections.
+            const deadline = setTimeout(() => process.exit(1), 10000);
+            deadline.unref();
+            server.close(async () => {
+                await closeConnections();
+                clearTimeout(deadline);
+            });
+        }
+        process.once("SIGTERM", shutdown);
+        process.once("SIGINT", shutdown);
     });
-
 }
 
-// Export the Express app for Jest and Supertest
+// Export the Express app for Jest and Supertest.
 module.exports = app;
