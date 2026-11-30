@@ -128,10 +128,11 @@ app.get("/api/internal/maintenance", (req, res) => createMaintenanceHandler(db, 
 // Middleware
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
-app.use('/api/resumes', require('./routes/resumes'));
 
 
 app.use(sessionResources.middleware);
+// Resume ownership checks need the identity established by session middleware.
+app.use('/api/resumes', require('./routes/resumes'));
 app.use("/api", require("./routes/cloud-profile"));
 app.get("/api/storage/config", (req, res) => res.json({ maxUploadBytes: cloudEnabled() ? UPLOAD_BYTES : 10 * 1024 * 1024 }));
 app.use('/api/feedback', require('./routes/feedback'));
