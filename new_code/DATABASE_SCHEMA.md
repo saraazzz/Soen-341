@@ -104,17 +104,16 @@ is authoritative.
 
 ## Table: `resumes`
 
-**Authoritative definition:** `db.js` startup (table created at server start, not in `database.sql`) + migration 007.
+**Authoritative definition:** `007_add_resume_owner.sql`
 
 | Column | Type | Source |
 |---|---|---|
-| `id` | INT, PK, AUTO_INCREMENT | `db.js` |
+| `id` | INT, PK, AUTO_INCREMENT | `007_add_resume_owner.sql` |
 | `user_id` | INT, FK → users, nullable | `007_add_resume_owner.sql` |
-| `title` | VARCHAR(255), nullable | `db.js` |
-| `template` | VARCHAR(50), default 'modern' | `db.js` |
-| `data` | JSON, NOT NULL | `db.js` |
-| `created_at` | TIMESTAMP, default CURRENT_TIMESTAMP | `db.js` |
-| `updated_at` | TIMESTAMP, auto-updates on change | `db.js` |
-
+| `title` | VARCHAR(255), nullable | `007_add_resume_owner.sql` |
+| `template` | VARCHAR(50), default 'modern' | `007_add_resume_owner.sql` |
+| `data` | JSON, NOT NULL | `007_add_resume_owner.sql` |
+| `created_at` | TIMESTAMP, default CURRENT_TIMESTAMP | `007_add_resume_owner.sql` |
+| `updated_at` | TIMESTAMP, auto-updates on change | `007_add_resume_owner.sql` |
 > Records with `user_id = NULL` are orphaned (created before ownership was enforced).
 > They are excluded from all queries and not accessible to any user.

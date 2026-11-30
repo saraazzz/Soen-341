@@ -969,3 +969,56 @@ Implemented all security hardening, schema documentation, and migration consiste
 Securing file uploads and user documents requires defense in depth: checking authentication before Multer writes data to disk protects against disk-exhaustion attacks, while deferring deletion of replaced files until database transactions succeed guarantees data durability. Using shared path resolvers ensures backward compatibility with legacy data without compromising future deployments.
 
 **Related branch / PR:** `feature/sprint4-db-and-access-control`
+
+## Entry 9 — Database Setup, Upgrade Verification, and Migration Documentation (Sprint 4)
+
+**Task ID/Title:** Tasks 8–9: Database Setup and Upgrade; Database Configuration and Instructions (Sprint 4)
+
+**Date:** November 26–29, 2026  
+
+**Responsible Person:** Angelina Yajaira Montano  
+
+**AI Tool:** OpenAI Codex / ChatGPT  
+
+**Purpose of AI Use:** Guidance on database setup and migration verification, shared connection configuration, startup schema changes, README updates, test results, and PR communication.
+
+### Prompt and context
+
+I shared the Sprint 4 task requirements and asked AI to help me complete tasks 8 and 9. I requested step-by-step explanations for consolidating database configuration, documenting the migration order and database operations, and reviewing my changes before committing.
+
+
+### AI-generated content
+
+The assistant provided:
+
+1. **Database setup and upgrade guidance:** Explained that `database.sql` is for a fresh or intentionally reset database, while existing databases should receive only pending migrations. It listed the migration order and explained why both `004` files must remain and run in a specific order.
+
+2. **Shared database configuration (`db-config.js`):** Guided me to define the environment-based connection settings once and use them from both the callback-style MySQL connection in `server.js` and the Promise pool in `db.js`, preserving each client’s existing API.
+
+3. **Startup schema cleanup:** Explained how the server’s startup schema checks overlap with numbered migrations. I manually removed the `ensureSchema` function and its startup call, removed the notification and job-matching table-creation startup calls, and removed the `resumes` table-creation query from `db.js`.
+
+4. **Migration documentation:** Suggested updates to `migrations/README.md` covering setup order, both `004` migrations, permissions, environment variables, and backup/restore commands. AI also helped remove duplicate migration guidance and outdated statements.
+
+5. **Commit and team communication:** Drafted a commit summary and description, plus a message explaining that pulling code does not apply migrations to teammates’ local databases. AI did not commit, push, or post a PR comment.
+
+### Validation
+
+1. **Automated tests:** I ran `npm test` from `new_code`. The output showed **15 Jest suites and 129 Jest tests passing**, followed by **40 Node tests passing**. Jest displayed an open-handles warning, but the test command completed with no failures.
+
+2. **Change review:** AI reviewed the saved changes to the database connection files, startup code, and migration README. It identified formatting cleanup and documentation items to address.
+
+3. **Database setup and upgrade checks:**
+   - Fresh database setup: [Describe what you ran and the result.]
+   - Existing database upgrade: [Describe the records present before and after, and the result.]
+   
+   The automated test suite does not by itself verify either manual database path.
+
+### Decision
+
+**Modified and accepted after review.** I made the repository edits manually using AI explanations and suggested wording. I kept both existing `004` migration filenames and documented their execution order. I retained control of committing, pushing, and communicating with teammates.
+
+### Reflection
+
+The step-by-step explanations helped me understand the difference between application tests and direct database setup/upgrade verification. I also learned that pulling code does not update a teammate’s local database; they must apply pending migrations before running the updated application.
+
+**Related branch / PR:** `feature/sprint4-db-and-access-control
