@@ -1,0 +1,43 @@
+.signup-progress {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 16px;
+    padding: 0;
+    list-style: none;
+    color: #695d78;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.signup-progress li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.signup-progress li + li::before {
+    content: "";
+    width: clamp(12px, 2vw, 32px);
+    height: 2px;
+    background: #d7caee;
+}
+
+.signup-step-number {
+    display: grid;
+    width: 27px;
+    height: 27px;
+    place-items: center;
+    border-radius: 50%;
+    background: #ede5fb;
+}
+
+.signup-progress [aria-current="step"] {
+    color: #6724d7;
+}
+
+.signup-progress [aria-current="step"] .signup-step-number {
+    background: var(--signup-accent, #7735e8);
+    color: #fff;
+}

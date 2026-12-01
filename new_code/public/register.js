@@ -3,6 +3,7 @@ const form = document.querySelector("form");
 form.addEventListener("submit", async function (event) {
 
     event.preventDefault();
+    if (form.getAttribute("aria-busy") === "true") return;
 
     const firstName = document.querySelector("#firstName").value.trim();
     const lastName = document.querySelector("#lastName").value.trim();
@@ -60,6 +61,7 @@ if (!emailPattern.test(email)) {
         password
     };
 
+    setRegistrationPending(true);
     try {
 
         const response = await fetch("/api/register/job-seeker", {
@@ -90,6 +92,8 @@ if (!emailPattern.test(email)) {
         console.error("Registration error:", error);
 
         alert("Something went wrong. Please try again.");
+    } finally {
+        setRegistrationPending(false);
     }
 
 });

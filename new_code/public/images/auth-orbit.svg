@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="440" viewBox="0 0 560 440" fill="none">
+  <defs>
+    <linearGradient id="ring" x1="105" y1="95" x2="455" y2="330" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#e3ddff"/>
+      <stop offset=".45" stop-color="#b8c3ff"/>
+      <stop offset=".78" stop-color="#ae93fa"/>
+      <stop offset="1" stop-color="#e2d3ff"/>
+    </linearGradient>
+    <radialGradient id="light">
+      <stop stop-color="#d6c9ff" stop-opacity=".24"/>
+      <stop offset="1" stop-color="#c0b5ff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <ellipse cx="280" cy="220" rx="260" ry="205" fill="url(#light)"/>
+  <g transform="rotate(-36 280 220)">
+    <g stroke="#dfd7ff" stroke-opacity=".39" stroke-width="2">
+      <ellipse cx="280" cy="220" rx="236" ry="155"/>
+      <ellipse cx="280" cy="220" rx="214" ry="137"/>
+      <ellipse cx="280" cy="220" rx="126" ry="78"/>
+      <ellipse cx="280" cy="220" rx="105" ry="64"/>
+      <ellipse cx="280" cy="220" rx="82" ry="50"/>
+    </g>
+    <ellipse cx="280" cy="225" rx="170" ry="103" stroke="#241b59" stroke-opacity=".23" stroke-width="41"/>
+    <ellipse cx="280" cy="220" rx="170" ry="103" stroke="url(#ring)" stroke-opacity=".88" stroke-width="37"/>
+    <ellipse cx="280" cy="220" rx="189" ry="122" stroke="#ebe5ff" stroke-opacity=".54"/>
+  </g>
+  <circle cx="466" cy="78" r="6" fill="#eee7ff" fill-opacity=".8"/>
+  <circle cx="79" cy="324" r="5" fill="#d7c7ff" fill-opacity=".76"/>
+  <circle cx="425" cy="370" r="3" fill="#eee7ff" fill-opacity=".64"/>
+</svg>

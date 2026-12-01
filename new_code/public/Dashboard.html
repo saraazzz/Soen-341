@@ -8,48 +8,177 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="nav-bar.css">
     <script src="nav-bar.js" defer></script>
-    <!-- Stage 2: Scope the new layout to this dashboard; reuse the existing navigation. -->
     <link rel="stylesheet" href="Dashboard.css">
 </head>
 <body class="nav-collapsed seeker-dashboard">
     <div id="navbar-container"></div>
-    <main class="seeker-main">
-        <header class="seeker-intro">
-            <h1>Job Seeker Dashboard</h1>
-            <p id="welcome-message">Track your applications and plan your next career move.</p>
+
+    <div class="seeker-workspace">
+        <header class="top-header">
+            <div class="header-left">
+                <button id="hamburger" class="hamburger-btn" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="main-nav">
+                    <i class="bi bi-list"></i>
+                </button>
+                <nav class="breadcrumb" aria-label="Breadcrumb">
+                    <span>My workspace</span>
+                    <span class="breadcrumb-sep" aria-hidden="true">/</span>
+                    <strong>Dashboard</strong>
+                </nav>
+            </div>
+
+            <!-- notifications.js appends #header-notifications here inside .top-header -->
+
+            <a href="Profile.html" id="header-avatar" class="avatar-circle header-avatar" title="My profile" aria-label="My profile">JS</a>
         </header>
-        <!-- Account and application failures have separate retry controls and status messages. -->
-        <p id="account-message" role="status">Checking your account...</p>
-        <button id="retry-account" type="button" hidden>Retry account check</button>
-        <section aria-labelledby="overview-heading">
-            <h2 id="overview-heading">Application Overview</h2>
-            <!-- Counts stay unavailable on failure; zero is reserved for a successful empty response. -->
-            <dl class="seeker-counts" aria-live="polite">
-                <div><dt>Total Applications</dt><dd id="count-total">Loading...</dd></div>
-                <div><dt>Applied</dt><dd id="count-applied">Loading...</dd></div>
-                <div><dt>Under Review</dt><dd id="count-under-review">Loading...</dd></div>
-                <div><dt>Interview</dt><dd id="count-interview">Loading...</dd></div>
-                <div><dt>Offered</dt><dd id="count-offered">Loading...</dd></div>
-                <div><dt>Rejected</dt><dd id="count-rejected">Loading...</dd></div>
-            </dl>
-        </section>
-        <section aria-labelledby="weekly-heading" id="weekly-section">
-            <h2 id="weekly-heading">Applications per week</h2>
-            <p id="weekly-definition">Each week starts Monday 00:00 UTC and ends Sunday 23:59 UTC. Counts use the submission date for the current week and the previous 7 weeks.</p>
-            <p id="weekly-message" role="status">Waiting for account verification...</p>
-            <ol id="weekly-counts" class="seeker-weeks"></ol>
-            <p id="weekly-older" hidden></p>
-        </section>
-        <section aria-labelledby="recent-heading" id="application-section" aria-busy="true">
-            <h2 id="recent-heading">Recent Applications</h2>
-            <p id="applications-message" role="status">Waiting for account verification...</p>
-            <button id="retry-applications" type="button" hidden>Retry applications</button>
-            <div id="recent-applications" class="seeker-list"></div>
-            <a href="my-applications.html">View all applications</a>
-        </section>
-        <noscript>Enable JavaScript to load your dashboard.</noscript>
-    </main>
-    <!-- Reuse the existing sidebar, logout, date formatting, and account-check helpers. -->
+
+        <main class="seeker-main">
+            <header class="seeker-intro">
+                <h1>Your career journey.</h1>
+                <p id="welcome-message" class="seeker-subtitle">Every application is a step closer to your next chapter.</p>
+            </header>
+
+            <!-- Account and application failures have separate retry controls and status messages. -->
+            <div class="status-banner-wrap">
+                <p id="account-message" class="status-banner" role="status">Checking your account...</p>
+                <button id="retry-account" class="retry-btn" type="button" hidden>Retry account check</button>
+            </div>
+
+            <section class="hero-banner" aria-label="Explore opportunities">
+                <div class="hero-content">
+                    <p class="hero-eyebrow">THE NEXT CHAPTER</p>
+                    <h2>Your future starts here.</h2>
+                    <p class="hero-copy">Find opportunities that move you forward.</p>
+                    <a href="jobs.html" class="hero-cta">Explore jobs <span aria-hidden="true">→</span></a>
+                </div>
+                <svg class="hero-wave" viewBox="0 0 420 180" fill="none" aria-hidden="true" preserveAspectRatio="none">
+                    <path d="M-20 120 C 80 40, 180 155, 290 85 C 345 50, 390 40, 440 20" stroke="rgba(255,255,255,0.22)" stroke-width="1.2"/>
+                    <path d="M-20 124 C 85 48, 185 150, 295 86 C 350 54, 395 48, 440 30" stroke="rgba(255,255,255,0.25)" stroke-width="1.2"/>
+                    <path d="M-20 128 C 90 56, 190 145, 300 87 C 355 58, 400 56, 440 42" stroke="rgba(255,255,255,0.28)" stroke-width="1.2"/>
+                    <path d="M-20 132 C 95 64, 195 140, 305 88 C 360 62, 405 64, 440 54" stroke="rgba(255,255,255,0.32)" stroke-width="1.2"/>
+                    <path d="M-20 136 C 100 72, 200 135, 310 89 C 365 66, 410 72, 440 66" stroke="rgba(255,255,255,0.34)" stroke-width="1.2"/>
+                    <path d="M-20 140 C 105 80, 205 130, 315 90 C 370 70, 415 80, 440 78" stroke="rgba(255,255,255,0.36)" stroke-width="1.2"/>
+                    <path d="M-20 144 C 110 88, 210 125, 320 91 C 375 74, 420 88, 440 90" stroke="rgba(255,255,255,0.34)" stroke-width="1.2"/>
+                    <path d="M-20 148 C 115 96, 215 120, 325 92 C 380 78, 425 96, 440 102" stroke="rgba(255,255,255,0.30)" stroke-width="1.2"/>
+                    <path d="M-20 152 C 120 104, 220 115, 330 93 C 385 82, 430 104, 440 114" stroke="rgba(255,255,255,0.26)" stroke-width="1.2"/>
+                    <path d="M-20 156 C 125 112, 225 110, 335 94 C 390 86, 435 112, 440 126" stroke="rgba(255,255,255,0.22)" stroke-width="1.2"/>
+                    <path d="M-20 160 C 130 120, 230 105, 340 95 C 395 90, 440 120, 440 138" stroke="rgba(255,255,255,0.18)" stroke-width="1.2"/>
+                </svg>
+            </section>
+
+            <section aria-labelledby="overview-heading" class="kpi-section">
+                <h2 id="overview-heading" class="visually-hidden">Application Overview</h2>
+                <!-- Counts stay unavailable on failure; zero is reserved for a successful empty response. -->
+                <dl class="kpi-grid" aria-live="polite">
+                    <div class="kpi-card kpi-total">
+                        <dt><a href="my-applications.html" class="kpi-total-link">Total applications</a></dt>
+                        <dd>
+                            <span id="count-total" class="kpi-value">...</span>
+                            <span class="kpi-icon" aria-hidden="true"><i class="bi bi-arrow-up-right"></i></span>
+                        </dd>
+                    </div>
+                    <div class="kpi-card kpi-progress">
+                        <dt>In progress</dt>
+                        <dd>
+                            <span id="count-in-progress" class="kpi-value">...</span>
+                            <span class="kpi-icon" aria-hidden="true"><i class="bi bi-clock"></i></span>
+                        </dd>
+                    </div>
+                    <div class="kpi-card kpi-offers">
+                        <dt>Job offers</dt>
+                        <dd>
+                            <span id="count-offered" class="kpi-value">...</span>
+                            <span class="kpi-icon" aria-hidden="true"><i class="bi bi-stars"></i></span>
+                        </dd>
+                    </div>
+                    <div class="kpi-card kpi-rejected">
+                        <dt>Rejected</dt>
+                        <dd>
+                            <span id="count-rejected" class="kpi-value">...</span>
+                            <span class="kpi-icon" aria-hidden="true"><i class="bi bi-x-lg"></i></span>
+                        </dd>
+                    </div>
+                </dl>
+            </section>
+
+            <div class="analytics-grid">
+                <section aria-labelledby="weekly-heading" id="weekly-section" class="dashboard-card activity-card">
+                    <div class="card-header-row">
+                        <div>
+                            <h2 id="weekly-heading">Your application activity</h2>
+                            <p id="weekly-subtitle" class="card-subtitle">Last 8 weeks</p>
+                        </div>
+                        <span id="weekly-info-badge" class="info-pill" title="Each week starts Monday 00:00 UTC and ends Sunday 23:59 UTC.">UTC Weeks</span>
+                    </div>
+                    <p id="weekly-definition" class="visually-hidden">Each week starts Monday 00:00 UTC and ends Sunday 23:59 UTC. Counts use the submission date for the current week and the previous 7 weeks.</p>
+                    <p id="weekly-message" class="card-status-msg" role="status">Waiting for account verification...</p>
+                    <div class="weekly-chart-shell">
+                        <div class="chart-gridlines" aria-hidden="true">
+                            <span></span><span></span><span></span><span></span>
+                        </div>
+                        <ol id="weekly-counts" class="seeker-weeks-chart"></ol>
+                    </div>
+                    <p id="weekly-older" class="weekly-older-note" hidden></p>
+                </section>
+
+                <section aria-labelledby="status-heading" class="dashboard-card status-card">
+                    <h2 id="status-heading">Application status</h2>
+                    <div class="status-card-body">
+                        <div class="donut-wrap" aria-hidden="true">
+                            <svg id="status-donut" class="donut-svg" viewBox="0 0 120 120">
+                                <circle class="donut-track" cx="60" cy="60" r="44" fill="none" stroke-width="14"></circle>
+                                <g id="status-donut-segments"></g>
+                            </svg>
+                            <div class="donut-center">
+                                <span id="donut-total">0</span>
+                            </div>
+                        </div>
+
+                        <ul class="status-legend" aria-live="polite">
+                            <li>
+                                <span class="legend-dot dot-applied"></span>
+                                <span class="legend-label">Applied</span>
+                                <strong id="count-applied" class="legend-count">...</strong>
+                            </li>
+                            <li>
+                                <span class="legend-dot dot-review"></span>
+                                <span class="legend-label">Under Review</span>
+                                <strong id="count-under-review" class="legend-count">...</strong>
+                            </li>
+                            <li>
+                                <span class="legend-dot dot-interview"></span>
+                                <span class="legend-label">Interview</span>
+                                <strong id="count-interview" class="legend-count">...</strong>
+                            </li>
+                            <li>
+                                <span class="legend-dot dot-offered"></span>
+                                <span class="legend-label">Offered</span>
+                                <strong id="legend-offered" class="legend-count">...</strong>
+                            </li>
+                            <li>
+                                <span class="legend-dot dot-rejected"></span>
+                                <span class="legend-label">Rejected</span>
+                                <strong id="legend-rejected" class="legend-count">...</strong>
+                            </li>
+                        </ul>
+                    </div>
+                </section>
+            </div>
+
+            <section aria-labelledby="recent-heading" id="application-section" class="dashboard-card recent-card" aria-busy="true">
+                <div class="card-header-row">
+                    <h2 id="recent-heading">Recent applications</h2>
+                    <a href="my-applications.html" class="view-all-link">View all applications <span aria-hidden="true">→</span></a>
+                </div>
+                <p id="applications-message" class="card-status-msg" role="status">Waiting for account verification...</p>
+                <button id="retry-applications" class="retry-btn" type="button" hidden>Retry applications</button>
+                <div id="recent-applications" class="seeker-list"></div>
+            </section>
+
+            <noscript>Enable JavaScript to load your dashboard.</noscript>
+        </main>
+    </div>
+
+    <!-- Reuse the existing sidebar logout, date formatting, and account-check helpers. -->
     <script src="applications-common.js"></script>
     <script src="Dashboard.js"></script>
 </body>

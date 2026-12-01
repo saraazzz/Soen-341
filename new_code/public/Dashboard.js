@@ -1,52 +1,168 @@
-// Stage 2: Job Seeker Dashboard. Read existing API data without changing the database.
+// Job Seeker Dashboard. Reads existing API data without modifying backend or database behavior.
 const seekerElement = id => document.getElementById(id);
 const seekerCountIds = ['total', 'applied', 'under-review', 'interview', 'offered', 'rejected'];
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const DONUT_RADIUS = 44;
+const DONUT_CIRCUMFERENCE = 2 * Math.PI * DONUT_RADIUS;
+
 let seekerVerified = false;
 let accountLoading = false;
 let applicationsLoading = false;
+let loadedApplications = [];
 
 function seekerMessage(id, text) {
     const element = seekerElement(id);
+    if (!element) return;
     element.textContent = text;
     element.hidden = !text;
 }
 
+function setElementValue(id, value, state) {
+    const el = seekerElement(id);
+    if (!el) return;
+    el.textContent = String(value);
+    if (state) {
+        el.dataset.state = state;
+    } else {
+        delete el.dataset.state;
+    }
+}
+
 function setSeekerCounts(value) {
-    seekerCountIds.forEach(id => { seekerElement('count-' + id).textContent = String(value); });
+    const isUnavailable = value === 'Unavailable';
+    const state = isUnavailable ? 'unavailable' : '';
+    const displayValue = value === 'Loading...' ? '...' : value;
+
+    seekerCountIds.forEach(id => {
+        setElementValue('count-' + id, displayValue, state);
+    });
+    setElementValue('count-in-progress', displayValue, state);
+    setElementValue('legend-offered', displayValue, state);
+    setElementValue('legend-rejected', displayValue, state);
+    setElementValue('donut-total', isUnavailable || value === 'Loading...' ? '—' : value);
+
+    if (isUnavailable || value === 'Loading...') {
+        renderStatusDonut({}, 0);
+    }
+}
+
+function formatShortWeekStart(weekStartIso) {
+    if (!weekStartIso || typeof weekStartIso !== 'string') return '';
+    const parts = weekStartIso.split('-').map(Number);
+    if (parts.length !== 3 || parts.some(Number.isNaN)) return weekStartIso;
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return months[parts[1] - 1] + ' ' + parts[2];
+}
+
+function renderStatusDonut(statusCounts, total) {
+    const group = seekerElement('status-donut-segments');
+    if (!group) return;
+    group.replaceChildren();
+
+    if (!total || total <= 0) {
+        return;
+    }
+
+    const segments = [
+        { key: 'Applied', color: '#7c3aed' },
+        { key: 'Under Review', color: '#cbd5e1' },
+        { key: 'Interview', color: '#60a5fa' },
+        { key: 'Offered', color: '#34d399' },
+        { key: 'Rejected', color: '#e58ea0' }
+    ];
+
+    const activeSegments = segments.filter(seg => (statusCounts[seg.key] || 0) > 0);
+    const segmentGap = activeSegments.length > 1 ? 3.5 : 0;
+    let offset = 0;
+
+    activeSegments.forEach(seg => {
+        const count = statusCounts[seg.key] || 0;
+        const arcLength = (count / total) * DONUT_CIRCUMFERENCE;
+        const drawLength = Math.max(0, arcLength - segmentGap);
+
+        const circle = document.createElementNS(SVG_NS, 'circle');
+        circle.setAttribute('cx', '60');
+        circle.setAttribute('cy', '60');
+        circle.setAttribute('r', String(DONUT_RADIUS));
+        circle.setAttribute('fill', 'none');
+        circle.setAttribute('stroke', seg.color);
+        circle.setAttribute('stroke-width', '14');
+        circle.setAttribute('stroke-linecap', 'butt');
+        circle.setAttribute('stroke-dasharray', `${drawLength.toFixed(2)} ${(DONUT_CIRCUMFERENCE - drawLength).toFixed(2)}`);
+        circle.setAttribute('stroke-dashoffset', String(-offset));
+        group.appendChild(circle);
+
+        offset += arcLength;
+    });
 }
 
 // Use textContent for all server values, so a title or company name cannot become HTML.
 function renderSeekerApplication(application) {
     const card = document.createElement('article');
+    card.className = 'recent-app-row';
+
+    const primary = document.createElement('div');
+    primary.className = 'recent-app-primary';
     const heading = document.createElement('h3');
     heading.textContent = application.title || 'Job title unavailable';
-    card.append(heading);
-    const details = [application.company_name || 'Company not listed',
-        application.location || 'Location not listed',
-        'Status: ' + (application.status || 'Unavailable'),
-        'Applied ' + (formatDate(application.applied_at) || 'Date unavailable')];
-    details.forEach(detail => {
-        const line = document.createElement('p');
-        line.textContent = detail;
-        card.append(line);
-    });
+    const sub = document.createElement('p');
+    sub.className = 'recent-app-sub';
+    sub.textContent = (application.company_name || 'Company not listed') + ' · ' + (application.location || 'Location not listed');
+    primary.append(heading, sub);
+
+    const meta = document.createElement('div');
+    meta.className = 'recent-app-meta';
+    const appliedLine = document.createElement('span');
+    appliedLine.textContent = 'Applied ' + (formatDate(application.applied_at) || 'Date unavailable');
+    meta.append(appliedLine);
+
     if (application.recruiter_name) {
-        const recruiter = document.createElement('p');
-        recruiter.textContent = 'Recruiter: ' + application.recruiter_name;
-        card.append(recruiter);
+        const recruiterLine = document.createElement('span');
+        recruiterLine.textContent = 'Recruiter: ' + application.recruiter_name;
+        meta.append(recruiterLine);
     }
-    const resume = document.createElement('p');
-    resume.textContent = application.has_submitted_resume
+
+    const resumeLine = document.createElement('span');
+    resumeLine.textContent = application.has_submitted_resume
         ? 'Resume: ' + (application.submitted_resume_original_name || 'Submitted resume')
         : 'No resume submitted';
-    card.append(resume);
+    meta.append(resumeLine);
+
+    const actions = document.createElement('div');
+    actions.className = 'recent-app-actions';
+
+    const statusText = application.status || 'Unavailable';
+    const statusPill = document.createElement('span');
+    statusPill.className = 'status-pill ' + statusClass(statusText);
+    statusPill.textContent = statusText;
+    actions.append(statusPill);
+
     if (application.id) {
         const detailsLink = document.createElement('a');
+        detailsLink.className = 'details-link';
         detailsLink.href = 'application.html?id=' + encodeURIComponent(application.id);
         detailsLink.textContent = 'View details';
-        card.append(detailsLink);
+        actions.append(detailsLink);
     }
+
+    card.append(primary, meta, actions);
     seekerElement('recent-applications').append(card);
+}
+
+function renderRecentApplicationsList() {
+    const listEl = seekerElement('recent-applications');
+    listEl.replaceChildren();
+
+    if (loadedApplications.length === 0) {
+        return;
+    }
+
+    const unknownStatus = loadedApplications.some(item => !APPLICATION_STATUSES.includes(item.status));
+    seekerMessage(
+        'applications-message',
+        unknownStatus ? 'Some applications have a status outside the categories above; they are included in the total.' : ''
+    );
+    loadedApplications.slice(0, 5).forEach(renderSeekerApplication);
 }
 
 function renderWeeklyAnalytics(analytics) {
@@ -54,7 +170,14 @@ function renderWeeklyAnalytics(analytics) {
     const list = seekerElement('weekly-counts');
     const older = seekerElement('weekly-older');
     list.replaceChildren();
-    seekerElement('weekly-definition').textContent = analytics.weekDefinition || seekerElement('weekly-definition').textContent;
+
+    const definitionText = analytics.weekDefinition || seekerElement('weekly-definition').textContent;
+    seekerElement('weekly-definition').textContent = definitionText;
+    const infoBadge = seekerElement('weekly-info-badge');
+    if (infoBadge) {
+        infoBadge.title = definitionText;
+    }
+
     if (!analytics.total) {
         message.hidden = false;
         message.textContent = 'You have not applied to any jobs yet. Weekly counts stay at zero until you apply.';
@@ -62,15 +185,42 @@ function renderWeeklyAnalytics(analytics) {
         message.textContent = '';
         message.hidden = true;
     }
+
+    const maxCount = analytics.weeks.reduce((max, week) => Math.max(max, Number(week.count) || 0), 0);
+
     analytics.weeks.forEach(week => {
+        const countValue = Number(week.count) || 0;
         const item = document.createElement('li');
+        item.className = 'week-bar-item';
+        item.title = week.label + ': ' + countValue + ' application' + (countValue === 1 ? '' : 's');
+        item.setAttribute('aria-label', week.label + ', ' + countValue + ' application' + (countValue === 1 ? '' : 's'));
+
+        const track = document.createElement('div');
+        track.className = 'week-bar-track';
+
+        const countBadge = document.createElement('span');
+        countBadge.className = 'week-bar-count' + (countValue === 0 ? ' is-zero' : '');
+        countBadge.textContent = String(countValue);
+
+        const bar = document.createElement('div');
+        bar.className = 'week-bar-fill';
+        if (countValue > 0 && maxCount > 0) {
+            const pct = Math.max(16, Math.round((countValue / maxCount) * 100));
+            bar.style.height = pct + '%';
+            bar.classList.add(countValue === maxCount ? 'is-peak' : 'is-active');
+        } else {
+            bar.style.height = '5px';
+        }
+
         const label = document.createElement('span');
-        label.textContent = week.label + ' (' + week.weekStart + ' to ' + week.weekEnd + ')';
-        const count = document.createElement('strong');
-        count.textContent = String(week.count);
-        item.append(label, count);
+        label.className = 'week-bar-label';
+        label.textContent = formatShortWeekStart(week.weekStart);
+
+        track.append(countBadge, bar);
+        item.append(track, label);
         list.append(item);
     });
+
     if (analytics.applicationsOutsideWeekRange > 0) {
         older.hidden = false;
         older.textContent = analytics.applicationsOutsideWeekRange + ' application(s) were submitted outside this 8-week window. They still count in the totals above.';
@@ -131,22 +281,40 @@ async function loadSeekerApplications() {
         if (!Array.isArray(applications) || applications.some(item => !item || typeof item !== 'object' || Array.isArray(item))) {
             throw new Error('Unexpected applications response.');
         }
+
+        loadedApplications = applications;
         setSeekerCounts(0);
-        seekerElement('count-total').textContent = String(applications.length);
-        // Match the same five status names used by the existing application pages.
+
+        const statusCounts = {};
         APPLICATION_STATUSES.forEach(status => {
+            const count = applications.filter(item => item.status === status).length;
+            statusCounts[status] = count;
             const id = status.toLowerCase().replace(/\s+/g, '-');
-            seekerElement('count-' + id).textContent = String(applications.filter(item => item.status === status).length);
+            setElementValue('count-' + id, count);
         });
-        // Unknown future statuses still count toward the total and remain visible in recent activity.
+
+        const inProgressCount =
+            (statusCounts['Applied'] || 0) +
+            (statusCounts['Under Review'] || 0) +
+            (statusCounts['Interview'] || 0);
+
+        setElementValue('count-total', applications.length);
+        setElementValue('count-in-progress', inProgressCount);
+        setElementValue('legend-offered', statusCounts['Offered'] || 0);
+        setElementValue('legend-rejected', statusCounts['Rejected'] || 0);
+        setElementValue('donut-total', applications.length);
+        renderStatusDonut(statusCounts, applications.length);
+
         const unknownStatus = applications.some(item => !APPLICATION_STATUSES.includes(item.status));
         seekerMessage('applications-message', applications.length === 0
             ? 'You have not applied to any jobs yet. Find jobs to get started.'
             : unknownStatus ? 'Some applications have a status outside the categories above; they are included in the total.' : '');
+
         // The existing endpoint sorts applications by applied_at, newest first.
-        applications.slice(0, 5).forEach(renderSeekerApplication);
+        renderRecentApplicationsList();
     } catch (error) {
         // Missing tables, server failures, and network problems are errors, not zero applications.
+        loadedApplications = [];
         setSeekerCounts('Unavailable');
         seekerMessage('applications-message', 'Could not load your applications. Please try again.');
         retry.hidden = false;
@@ -156,6 +324,30 @@ async function loadSeekerApplications() {
         retry.disabled = false;
         seekerElement('application-section').setAttribute('aria-busy', 'false');
     }
+}
+
+function updateProfileChrome(profile) {
+    const first = typeof profile.first_name === 'string' ? profile.first_name.trim() : '';
+    const last = typeof profile.last_name === 'string' ? profile.last_name.trim() : '';
+    const fullName = [first, last].filter(Boolean).join(' ');
+    const initials = [first[0], last[0]].filter(Boolean).join('').toUpperCase() || 'JS';
+
+    const welcomeEl = seekerElement('welcome-message');
+    if (welcomeEl) {
+        welcomeEl.textContent = first
+            ? 'Welcome, ' + first + '. Every application is a step closer to your next chapter.'
+            : 'Every application is a step closer to your next chapter.';
+    }
+
+    const accountNameEl = seekerElement('sidebar-account-name');
+    if (accountNameEl) {
+        accountNameEl.textContent = fullName || 'Your account';
+    }
+
+    ['sidebar-avatar', 'header-avatar'].forEach(id => {
+        const avatar = seekerElement(id);
+        if (avatar) avatar.textContent = initials;
+    });
 }
 
 async function startSeekerDashboard() {
@@ -171,13 +363,9 @@ async function startSeekerDashboard() {
         if (!profile) return;
         seekerVerified = true;
         seekerMessage('account-message', '');
-        const name = typeof profile.first_name === 'string' ? profile.first_name.trim() : '';
-        seekerElement('welcome-message').textContent = name
-            ? 'Welcome, ' + name + '. Track your applications and plan your next career move.'
-            : 'Track your applications and plan your next career move.';
+        updateProfileChrome(profile);
         await Promise.all([loadSeekerApplications(), loadWeeklyAnalytics()]);
     } catch (error) {
-        // A missing resume_path column currently makes /api/profile fail for job seekers.
         // Show the verification failure rather than bypassing account checks or editing the schema.
         setSeekerCounts('Unavailable');
         seekerMessage('account-message', error.message || 'Could not verify your account. Please try again.');

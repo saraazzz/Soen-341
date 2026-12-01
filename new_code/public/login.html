@@ -1,72 +1,75 @@
 <!DOCTYPE html>
-
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>Log In</title>
-<link rel="icon" type="image/png" href="images/tab-logo.png">
-<link rel="stylesheet" href="style.css">
-
+    <title>Log In | CareerConnect</title>
+    <link rel="icon" type="image/png" href="images/tab-logo.png">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+    <link rel="stylesheet" href="auth.css">
+    <link rel="stylesheet" href="login.css">
+    <script src="login.js" defer></script>
 </head>
-
 <body>
-    <a class="brand-link" href="jobs.html" aria-label="Go to jobs">
-        <img class="header-logo" src="images/careerconnect-logo.png" alt="CareerConnect Logo">
-    </a>
+    <main class="login-layout">
+        <div class="login-content">
+            <a class="login-brand" href="jobs.html" aria-label="CareerConnect jobs">
+                <img src="images/careerconnect-logo.png" alt="CareerConnect" width="1920" height="540">
+            </a>
 
-<main class="welcome-page">
+            <section class="login-section" aria-labelledby="login-heading">
+                <h1 id="login-heading">Welcome back.</h1>
+                <p class="login-intro">Your next opportunity is waiting for you.</p>
 
-    <div class="welcome-container">
-        
-        <h1>Welcome Back</h1>
+                <form id="login-form">
+                    <div class="login-field">
+                        <label for="email">Email address</label>
+                        <input type="email" id="email" name="email" autocomplete="username" placeholder="you@example.com" required>
+                    </div>
 
-        <p>Log in to your account.</p>
+                    <div class="login-field">
+                        <label for="password">Password</label>
+                        <div class="password-field">
+                            <input type="password" id="password" name="password" autocomplete="current-password" placeholder="Enter your password" required>
+                            <button type="button" id="toggle-password" aria-label="Show password" aria-controls="password" hidden>
+                                <span class="password-eye" aria-hidden="true"></span>
+                            </button>
+                        </div>
+                    </div>
 
-        <form id="login-form">
+                    <button class="login-submit" type="submit">Log in <span aria-hidden="true">→</span></button>
+                </form>
 
-            <div class="form-group">
-                <label for="email">Email Address</label>
-                <input
-                    type="email"
-                    id="email"
-                    name="email"
-                    required
-                >
+                <p class="login-signup">New to CareerConnect? <a href="register.html">Sign up</a></p>
+            </section>
+
+            <a class="login-back" href="index.html"><span aria-hidden="true">←</span> Back</a>
+        </div>
+
+        <aside class="auth-page auth-aurora" aria-labelledby="login-panel-heading">
+            <div class="auth-art" aria-hidden="true">
+                <img class="auth-orbit" src="images/auth-orbit.svg" alt="" width="560" height="440">
+                <div class="auth-float-card auth-discovery">
+                    <span class="auth-card-icon">✓</span>
+                    <div>
+                        <strong>New opportunities</strong>
+                        <small>Discover your potential</small>
+                    </div>
+                </div>
+                <div class="auth-float-card auth-outcome">
+                    <strong>Career growth <span>↗</span></strong>
+                    <svg class="auth-trend" viewBox="0 0 150 32" fill="none" focusable="false">
+                        <path d="M2 29 31 21 54 25 79 9 104 15 148 2" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
             </div>
 
-            <div class="form-group">
-                <label for="password">Password</label>
-                <input
-                    type="password"
-                    id="password"
-                    name="password"
-                    required
-                >
+            <div class="auth-aurora-copy">
+                <p class="auth-eyebrow">Imagine what's next</p>
+                <h2 id="login-panel-heading">Your future is<br> full of possibilities.</h2>
+                <p>One connection can change everything.</p>
             </div>
-
-            <button type="submit" class="btn login-btn">
-                Log In
-            </button>
-
-        </form>
-
-        <p class="back-link">
-            Don't have an account?
-            <a href="register.html">Create an Account</a>
-        </p>
-
-        <p class="back-link">
-            <a href="index.html">← Back</a>
-        </p>
-
-    </div>
-
-</main>
-
-<script src="login.js"></script> 
+        </aside>
+    </main>
 </body>
-
 </html>
