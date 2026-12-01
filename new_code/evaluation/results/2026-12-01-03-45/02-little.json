@@ -1,0 +1,86 @@
+{
+  "id": "02-little",
+  "name": "Little experience",
+  "file": "little.pdf",
+  "textFile": "little.txt",
+  "withPosting": true,
+  "expect": {
+    "overallMax": 60,
+    "matchMax": 45
+  },
+  "focus": "No jobs, no SQL, no Node.js. Feedback should be encouraging but must not invent experience or tools.",
+  "ms": 2277,
+  "schemaValid": true,
+  "validationErrors": [],
+  "feedback": {
+    "overallScore": 50,
+    "matchScore": 25,
+    "summary": "Sam Roy is a first-year Computer Science student applying for the Junior Full-Stack Developer role at Northwind Digital. The resume shows foundational skills in HTML, CSS, JavaScript, and Python through academic and personal projects.",
+    "strengths": [
+      "Currently pursuing a B.Eng. in Computer Science which matches the nice-to-have degree preference.",
+      "Shows foundational programming skills in HTML, CSS, JavaScript, Python, and Git through the To-do list web app and Number guessing game projects."
+    ],
+    "gapsVsPosting": [
+      {
+        "requirement": "1+ year of experience with JavaScript and Node.js",
+        "status": "partial",
+        "evidence": "Lists basic JavaScript under skills and a course project, but no Node.js experience or 1+ year of professional experience is found in resume."
+      },
+      {
+        "requirement": "Experience with SQL databases (MySQL or PostgreSQL)",
+        "status": "missing",
+        "evidence": "not found in resume"
+      },
+      {
+        "requirement": "Experience building and consuming REST APIs",
+        "status": "missing",
+        "evidence": "not found in resume"
+      },
+      {
+        "requirement": "Comfortable with Git and pull-request code reviews",
+        "status": "partial",
+        "evidence": "Practised basic Git commands (commit and push) for a course project, but pull-request reviews are not mentioned."
+      },
+      {
+        "requirement": "Experience writing automated tests",
+        "status": "missing",
+        "evidence": "not found in resume"
+      },
+      {
+        "requirement": "Hands-on experience with Kubernetes for deploying services",
+        "status": "missing",
+        "evidence": "not found in resume"
+      },
+      {
+        "requirement": "Python scripting for data tasks",
+        "status": "partial",
+        "evidence": "Wrote a small command-line number guessing game in Python to practise loops and functions, but no data tasks are mentioned."
+      },
+      {
+        "requirement": "Experience with GraphQL",
+        "status": "missing",
+        "evidence": "not found in resume"
+      }
+    ],
+    "suggestedEdits": [
+      {
+        "section": "Summary",
+        "suggestion": "First-year computer science student with hands-on project experience in HTML, CSS, JavaScript, and Python, looking for a Junior Full-Stack Developer role."
+      },
+      {
+        "section": "Skills",
+        "suggestion": "HTML, CSS, JavaScript, Python, Git"
+      }
+    ],
+    "atsTips": [
+      "Remove qualifying adjectives like 'basic' from your skills list to ensure keyword parsers pick them up cleanly.",
+      "Expand project bullet points to explicitly mention any tools, libraries, or concepts used during development."
+    ]
+  },
+  "checks": {
+    "flags": [],
+    "errors": 0,
+    "reviews": 0,
+    "warnings": 0
+  }
+}

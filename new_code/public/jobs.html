@@ -46,6 +46,7 @@
                         <option value="Part-time">Part-time</option>
                         <option value="Contract">Contract</option>
                         <option value="Internship">Internship</option>
+                        <option value="Hybrid">Hybrid</option>
                     </select>
 
                     <!-- Category Filter -->
@@ -70,7 +71,14 @@
                 <!-- Filter Action & Status Bar -->
                 <div class="filter-actions-row">
                     <button id="apply-filters-btn" type="button" class="apply-filters-btn">Apply filters</button>
+                    <button id="load-online-btn" type="button" class="score-cv-btn"><i class="bi bi-globe"></i> Load online jobs</button>
+                    <button id="score-cv-btn" type="button" class="score-cv-btn"><i class="bi bi-stars"></i> Score jobs against my CV</button>
+                    <select id="sort-jobs" class="filter-chip-select" style="width:auto;min-width:125px;flex:0 0 auto;" aria-label="Sort jobs">
+                        <option value="newest">Newest</option>
+                        <option value="best-match">Best match</option>
+                    </select>
                 </div>
+                <p id="cv-score-status" class="cv-score-status" role="status" hidden></p>
 
                 <div class="filter-status-bar">
                     <span id="matching-jobs-count" class="matching-jobs-count"></span>

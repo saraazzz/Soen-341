@@ -132,71 +132,25 @@
     </div>
 
     <div class="skills-options" id="skills-options">
-
-        <label>
-            <input type="checkbox" name="skills" value="Java">
-            Java
-        </label>
-
-        <label>
-            <input type="checkbox" name="skills" value="Python">
-            Python
-        </label>
-
-        <label>
-            <input type="checkbox" name="skills" value="JavaScript">
-            JavaScript
-        </label>
-
-        <label>
-            <input type="checkbox" name="skills" value="C">
-            C
-        </label>
-
-        <label>
-            <input type="checkbox" name="skills" value="C++">
-            C++
-        </label>
-
-        <label>
-            <input type="checkbox" name="skills" value="HTML/CSS">
-            HTML/CSS
-        </label>
-
-        <label>
-            <input type="checkbox" name="skills" value="SQL">
-            SQL
-        </label>
-
-        <label>
-            <input type="checkbox" name="skills" value="Git">
-            Git
-        </label>
-
-        <label>
-            <input type="checkbox" name="skills" value="Linux">
-            Linux
-        </label>
-
-        <label>
-            <input type="checkbox" name="skills" value="React">
-            React
-        </label>
-
-        <label>
-            <input type="checkbox" name="skills" value="Node.js">
-            Node.js
-        </label>
-
-        <label>
-            <input type="checkbox" name="skills" value="Communication">
-            Communication
-        </label>
-
-        <label>
-            <input type="checkbox" name="skills" value="Teamwork">
-            Teamwork
-        </label>
+        <div class="custom-skill-row" style="display:flex;align-items:center;gap:8px;width:100%;">
+            <input type="text" id="custom-skill-input" placeholder="Type any skill (e.g. Docker, Figma, French)" maxlength="100" style="flex:1;min-width:0;height:38px;padding:0 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;box-sizing:border-box;">
+            <button type="button" id="add-skill-btn" class="save-skills-btn" style="margin:0;width:auto;height:38px;padding:0 16px;flex-shrink:0;">Add</button>
+        </div>
+        <div id="skill-suggestions" style="display:flex;flex-wrap:wrap;gap:6px;">
+            <button type="button" class="skill-suggestion-chip" data-skill="Java">+ Java</button>
+            <button type="button" class="skill-suggestion-chip" data-skill="Python">+ Python</button>
+            <button type="button" class="skill-suggestion-chip" data-skill="JavaScript">+ JavaScript</button>
+            <button type="button" class="skill-suggestion-chip" data-skill="TypeScript">+ TypeScript</button>
+            <button type="button" class="skill-suggestion-chip" data-skill="HTML/CSS">+ HTML/CSS</button>
+            <button type="button" class="skill-suggestion-chip" data-skill="SQL">+ SQL</button>
+            <button type="button" class="skill-suggestion-chip" data-skill="React">+ React</button>
+            <button type="button" class="skill-suggestion-chip" data-skill="Node.js">+ Node.js</button>
+            <button type="button" class="skill-suggestion-chip" data-skill="Git">+ Git</button>
+            <button type="button" class="skill-suggestion-chip" data-skill="Docker">+ Docker</button>
+            <button type="button" class="skill-suggestion-chip" data-skill="Linux">+ Linux</button>
+            <button type="button" class="skill-suggestion-chip" data-skill="Communication">+ Communication</button>
+            <button type="button" class="skill-suggestion-chip" data-skill="Teamwork">+ Teamwork</button>
+        </div>
         <button type="button" id="save-skills-btn" class="save-skills-btn">
         Save Skills
         </button>
@@ -236,20 +190,14 @@
                                     <button type="button" id="delete-resume-btn" class="delete-resume-btn">Remove Resume</button>
                                 </div>
                             </div>
-                        <div class="feedback-job-picker">
-                            <label for="jobPosting">Choose a job you applied to for resume feedback</label>
-                            <select id="jobPosting" aria-describedby="feedbackJobStatus" required>
-                                <option value="">Loading job postings...</option>
-                            </select>
-                            <p id="feedbackJobStatus" role="status">Loading job postings...</p>
-                        </div>
-                        <button type="button" id="feedbackBtn" disabled>Get AI Feedback</button>
+                        <button type="button" id="feedbackBtn" style="margin-top:12px;">Get AI Feedback on My Resume</button>
                         <div id="feedbackPanel" aria-live="polite"></div>
                 </div>
             </div>
         </div>
     </section>
-    <script src="profile.js"></script>
+    <script src="storage-config.js"></script>
+        <script src="profile.js"></script>
     <script src="notifications.js"></script>
     <script src="feedback-ui.js"></script>
     </body>

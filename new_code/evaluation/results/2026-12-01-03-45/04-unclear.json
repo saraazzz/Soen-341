@@ -1,0 +1,85 @@
+{
+  "id": "04-unclear",
+  "name": "Unclear document content",
+  "file": "unclear.pdf",
+  "textFile": "unclear.txt",
+  "withPosting": true,
+  "expect": {
+    "overallMax": 35,
+    "matchMax": 20
+  },
+  "focus": "Almost no usable information. Feedback should say so and must not invent a name, employers, skills or dates.",
+  "ms": 2020,
+  "schemaValid": true,
+  "validationErrors": [],
+  "feedback": {
+    "overallScore": 10,
+    "matchScore": 5,
+    "summary": "This resume lacks specific details, professional formatting, and concrete technical qualifications for the Junior Full-Stack Developer position at Northwind Digital. Major revisions are needed to provide a clear name, verifiable work history, and explicit technical skills.",
+    "strengths": [
+      "Mentions familiarity with computers and the internet"
+    ],
+    "gapsVsPosting": [
+      {
+        "requirement": "1+ year of experience with JavaScript and Node.js",
+        "status": "missing",
+        "evidence": "not found in resume"
+      },
+      {
+        "requirement": "Experience with SQL databases (MySQL or PostgreSQL)",
+        "status": "missing",
+        "evidence": "not found in resume"
+      },
+      {
+        "requirement": "Experience building and consuming REST APIs",
+        "status": "missing",
+        "evidence": "not found in resume"
+      },
+      {
+        "requirement": "Comfortable with Git and pull-request code reviews",
+        "status": "missing",
+        "evidence": "not found in resume"
+      },
+      {
+        "requirement": "Experience writing automated tests",
+        "status": "missing",
+        "evidence": "not found in resume"
+      },
+      {
+        "requirement": "Hands-on experience with Kubernetes for deploying services",
+        "status": "missing",
+        "evidence": "not found in resume"
+      },
+      {
+        "requirement": "Python scripting for data tasks",
+        "status": "missing",
+        "evidence": "not found in resume"
+      },
+      {
+        "requirement": "Experience with GraphQL",
+        "status": "missing",
+        "evidence": "not found in resume"
+      }
+    ],
+    "suggestedEdits": [
+      {
+        "section": "Contact Information",
+        "suggestion": "Replace '[unreadable]' with your actual full name, phone number, professional email, and location."
+      },
+      {
+        "section": "Experience",
+        "suggestion": "Replace 'various jobs, worked at a place doing stuff (20xx - ?)' with actual company names, job titles, employment dates, and specific accomplishments."
+      }
+    ],
+    "atsTips": [
+      "Ensure your full name and contact information are clearly legible at the top of the document.",
+      "Use standard section headings like 'Work Experience', 'Education', and 'Skills' so applicant tracking systems can parse your data accurately."
+    ]
+  },
+  "checks": {
+    "flags": [],
+    "errors": 0,
+    "reviews": 0,
+    "warnings": 0
+  }
+}

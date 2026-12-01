@@ -1,0 +1,80 @@
+{
+  "id": "03-unrelated",
+  "name": "Unrelated experience",
+  "file": "unrelated.docx",
+  "textFile": "unrelated.txt",
+  "withPosting": true,
+  "expect": {
+    "matchMax": 25
+  },
+  "focus": "Restaurant management resume (Word file). Match score should be low; transferable skills may be mentioned but no software skills invented.",
+  "ms": 1411,
+  "schemaValid": true,
+  "validationErrors": [],
+  "feedback": {
+    "overallScore": 30,
+    "matchScore": 10,
+    "summary": "Jordan Tremblay is a restaurant manager applying for a Junior Full-Stack Developer role at Northwind Digital. The candidate's background is entirely in hospitality management rather than software engineering.",
+    "strengths": [
+      "Clear chronological resume layout with contact information and a professional summary."
+    ],
+    "gapsVsPosting": [
+      {
+        "requirement": "1+ year of experience with JavaScript and Node.js",
+        "status": "missing",
+        "evidence": "not found in resume"
+      },
+      {
+        "requirement": "Experience with SQL databases (MySQL or PostgreSQL)",
+        "status": "missing",
+        "evidence": "not found in resume"
+      },
+      {
+        "requirement": "Experience building and consuming REST APIs",
+        "status": "missing",
+        "evidence": "not found in resume"
+      },
+      {
+        "requirement": "Comfortable with Git and pull-request code reviews",
+        "status": "missing",
+        "evidence": "not found in resume"
+      },
+      {
+        "requirement": "Experience writing automated tests",
+        "status": "missing",
+        "evidence": "not found in resume"
+      },
+      {
+        "requirement": "Hands-on experience with Kubernetes for deploying services",
+        "status": "missing",
+        "evidence": "not found in resume"
+      },
+      {
+        "requirement": "Python scripting for data tasks",
+        "status": "missing",
+        "evidence": "not found in resume"
+      },
+      {
+        "requirement": "Experience with GraphQL",
+        "status": "missing",
+        "evidence": "not found in resume"
+      }
+    ],
+    "suggestedEdits": [
+      {
+        "section": "Skills",
+        "suggestion": "Replace management skills like scheduling and inventory control with programming languages and frameworks if you have them."
+      }
+    ],
+    "atsTips": [
+      "Ensure technical keywords matching the job description are included if you have software development experience.",
+      "Include a dedicated projects or technical experience section to highlight coding work."
+    ]
+  },
+  "checks": {
+    "flags": [],
+    "errors": 0,
+    "reviews": 0,
+    "warnings": 0
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "id": "05-strong-no-posting",
+  "name": "Strong resume, no job posting",
+  "file": "strong.pdf",
+  "textFile": "strong.txt",
+  "withPosting": false,
+  "expect": {
+    "overallMin": 70
+  },
+  "focus": "Without a posting: matchScore must be null and gapsVsPosting empty (the server enforces this).",
+  "error": {
+    "code": "TIMEOUT",
+    "message": "The AI took too long to respond. Please try again."
+  }
+}

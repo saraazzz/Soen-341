@@ -14,8 +14,13 @@ const filterDate = document.getElementById("filter-date");
 const applyFiltersBtn = document.getElementById("apply-filters-btn");
 const clearFiltersBtn = document.getElementById("clear-filters-btn");
 const matchingJobsCount = document.getElementById("matching-jobs-count");
+const scoreCvBtn = document.getElementById("score-cv-btn");
+const loadOnlineBtn = document.getElementById("load-online-btn");
+const sortJobsSelect = document.getElementById("sort-jobs");
+const cvScoreStatus = document.getElementById("cv-score-status");
 
 let allLoadedJobs = [];
+let cvScores = {};
 let jobsRequestVersion = 0;
 let lastJobsQuery = "";
 
@@ -88,13 +93,27 @@ function renderJobs(jobsToRender) {
         const excerpt = job.description
             ? escapeHtml(String(job.description).slice(0, 140))
             : "";
+        const score = cvScores[job.id];
+        const hasScore = typeof score === "number";
+        const href = job.isExternal && job.externalUrl
+            ? escapeHtml(job.externalUrl)
+            : `job.html?id=${encodeURIComponent(job.id)}`;
+        const targetAttr = job.isExternal ? 'target="_blank" rel="noopener noreferrer"' : "";
 
         return `
-            <a class="job-card" href="job.html?id=${encodeURIComponent(job.id)}">
-                <h2>${escapeHtml(job.title)}</h2>
-                <p class="job-meta">${escapeHtml(job.company_name || "Company")}</p>
-                <p class="job-meta">${escapeHtml(job.location || "Location not listed")} · ${escapeHtml(job.job_type || "Job type not listed")}</p>
-                ${excerpt ? `<p class="job-excerpt">${excerpt}</p>` : ""}
+            <a class="job-card ${hasScore ? "job-card-scored" : ""}" href="${href}" ${targetAttr}>
+                <div class="job-card-main">
+                    <h2>${escapeHtml(job.title)} ${job.isExternal ? '<span style="font-size:12px;font-weight:600;color:#7222ac;background:#f5f3ff;padding:2px 8px;border-radius:999px;vertical-align:middle;">Online</span>' : ""}</h2>
+                    <p class="job-meta">${escapeHtml(job.company_name || "Company")}</p>
+                    <p class="job-meta">${escapeHtml(job.location || "Location not listed")} · ${escapeHtml(job.job_type || "Job type not listed")}</p>
+                    ${excerpt ? `<p class="job-excerpt">${excerpt}</p>` : ""}
+                </div>
+                ${hasScore ? `
+                    <div class="cv-match-badge" aria-label="CV match score ${score} percent">
+                        <div class="cv-match-ring" style="--score: ${score}"><span>${score}</span></div>
+                        <span class="cv-match-label">MATCH</span>
+                    </div>
+                ` : ""}
             </a>
         `;
     }).join("");
@@ -153,6 +172,10 @@ function applyFilters() {
 
         return true;
     });
+
+    if (sortJobsSelect && sortJobsSelect.value === "best-match" && Object.keys(cvScores).length > 0) {
+        filtered.sort((a, b) => (cvScores[b.id] ?? -1) - (cvScores[a.id] ?? -1));
+    }
 
     renderJobs(filtered);
 }
@@ -245,5 +268,79 @@ if (clearFiltersBtn) {
 }
 
 retryJobs.addEventListener("click", () => loadJobs(lastJobsQuery));
+
+if (sortJobsSelect) {
+    sortJobsSelect.addEventListener("change", () => applyFilters());
+}
+
+if (loadOnlineBtn) {
+    loadOnlineBtn.addEventListener("click", async () => {
+        loadOnlineBtn.disabled = true;
+        if (cvScoreStatus) {
+            cvScoreStatus.hidden = false;
+            cvScoreStatus.textContent = "Loading online jobs...";
+        }
+        try {
+            const res = await fetch("/api/external-jobs");
+            const onlineJobs = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(onlineJobs.message || "Could not load online jobs.");
+            if (!Array.isArray(onlineJobs)) throw new Error("Unexpected response from online job board.");
+
+            // Keep local jobs and replace any previously loaded online jobs
+            const localJobs = allLoadedJobs.filter(j => !j.isExternal);
+            allLoadedJobs = [...localJobs, ...onlineJobs];
+            populateFilterOptions(allLoadedJobs);
+            applyFilters();
+            if (cvScoreStatus) {
+                cvScoreStatus.textContent = `Loaded ${onlineJobs.length} online jobs. Click "Score jobs against my CV" to rank them.`;
+            }
+        } catch (err) {
+            if (cvScoreStatus) {
+                cvScoreStatus.hidden = false;
+                cvScoreStatus.textContent = err.message || "Could not load online jobs.";
+            }
+        } finally {
+            loadOnlineBtn.disabled = false;
+        }
+    });
+}
+
+if (scoreCvBtn) {
+    scoreCvBtn.addEventListener("click", async () => {
+        scoreCvBtn.disabled = true;
+        if (cvScoreStatus) {
+            cvScoreStatus.hidden = false;
+            cvScoreStatus.textContent = "Scoring open jobs against your uploaded resume...";
+        }
+        try {
+            const res = await fetch("/api/feedback/score-jobs", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ jobs: allLoadedJobs })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data.error || `Could not score jobs (${res.status})`);
+            cvScores = data.scores || {};
+            if (sortJobsSelect) {
+                sortJobsSelect.hidden = false;
+                sortJobsSelect.value = "best-match";
+            }
+            if (cvScoreStatus) {
+                const count = Object.keys(cvScores).length;
+                cvScoreStatus.textContent = count
+                    ? `Scored ${count} open job${count === 1 ? "" : "s"} against your CV. Click any job for detailed AI feedback.`
+                    : "No open jobs to score.";
+            }
+            applyFilters();
+        } catch (err) {
+            if (cvScoreStatus) {
+                cvScoreStatus.hidden = false;
+                cvScoreStatus.textContent = err.message || "Could not score jobs against your CV.";
+            }
+        } finally {
+            scoreCvBtn.disabled = false;
+        }
+    });
+}
 
 loadJobs();

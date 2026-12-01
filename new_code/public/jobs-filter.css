@@ -162,3 +162,81 @@
     }
 }
 
+
+/* CV Match Scoring on Jobs Page */
+.score-cv-btn {
+    background: #ffffff;
+    color: #7222ac;
+    border: 1.5px solid #7222ac;
+    border-radius: 8px;
+    padding: 9px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.score-cv-btn:hover:not(:disabled) {
+    background: #f5f3ff;
+}
+
+.score-cv-btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.cv-score-status {
+    margin: 8px 0 0;
+    font-size: 13.5px;
+    color: #475569;
+}
+
+.job-card.job-card-scored {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+.job-card-main {
+    flex: 1;
+    min-width: 0;
+}
+
+.cv-match-badge {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+    gap: 4px;
+}
+
+.cv-match-ring {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: conic-gradient(#7222ac calc(var(--score, 0) * 1%), #e2e8f0 0);
+    display: grid;
+    place-items: center;
+}
+
+.cv-match-ring span {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #ffffff;
+    display: grid;
+    place-items: center;
+    font-size: 15px;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.cv-match-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #64748b;
+}

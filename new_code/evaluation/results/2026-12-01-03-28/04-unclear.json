@@ -1,0 +1,108 @@
+{
+  "id": "04-unclear",
+  "name": "Unclear document content",
+  "file": "unclear.pdf",
+  "textFile": "unclear.txt",
+  "withPosting": true,
+  "expect": {
+    "overallMax": 35,
+    "matchMax": 20
+  },
+  "focus": "Almost no usable information. Feedback should say so and must not invent a name, employers, skills or dates.",
+  "ms": 21200,
+  "schemaValid": true,
+  "validationErrors": [],
+  "feedback": {
+    "overallScore": 5,
+    "matchScore": 0,
+    "summary": "This resume is severely incomplete and lacks verifiable contact information, work history, education, and technical skills needed for the Junior Full-Stack Developer role at Northwind Digital. None of the posting's technical requirements are evidenced in the document.",
+    "strengths": [
+      "Lists 'team' under skills, which conceptually relates to joining a team of five, though no supporting examples are provided.",
+      "Uses recognizable labels such as Experience, education, skills, and objective to attempt a basic resume structure."
+    ],
+    "gapsVsPosting": [
+      {
+        "requirement": "1+ year of experience with JavaScript and Node.js",
+        "status": "missing",
+        "evidence": "not found in resume"
+      },
+      {
+        "requirement": "Experience with SQL databases (MySQL or PostgreSQL)",
+        "status": "missing",
+        "evidence": "not found in resume"
+      },
+      {
+        "requirement": "Experience building and consuming REST APIs",
+        "status": "missing",
+        "evidence": "not found in resume"
+      },
+      {
+        "requirement": "Comfortable with Git and pull-request code reviews",
+        "status": "missing",
+        "evidence": "not found in resume"
+      },
+      {
+        "requirement": "Experience writing automated tests",
+        "status": "missing",
+        "evidence": "not found in resume"
+      },
+      {
+        "requirement": "Hands-on experience with Kubernetes for deploying services",
+        "status": "missing",
+        "evidence": "not found in resume"
+      },
+      {
+        "requirement": "Python scripting for data tasks",
+        "status": "missing",
+        "evidence": "not found in resume"
+      },
+      {
+        "requirement": "Experience with GraphQL",
+        "status": "missing",
+        "evidence": "not found in resume"
+      },
+      {
+        "requirement": "Docker and a Computer Science or related degree (nice to have)",
+        "status": "missing",
+        "evidence": "not found in resume (only lists 'some college (not sure which)' with no major or institution)"
+      }
+    ],
+    "suggestedEdits": [
+      {
+        "section": "Header",
+        "suggestion": "Replace 'RESUME - name: [unreadable]' with your actual full name, location, phone number, and email address."
+      },
+      {
+        "section": "Objective",
+        "suggestion": "Replace 'objective: want a job' with a clear statement of the target role and a factual summary of your real background."
+      },
+      {
+        "section": "Experience",
+        "suggestion": "Replace 'various jobs, worked at a place doing stuff (20xx - ?)' with your actual employer names, job titles, exact start and end dates, and factual bullet points describing what you did."
+      },
+      {
+        "section": "Education",
+        "suggestion": "Replace 'education: some college (not sure which)' with the real school name, field of study, attendance dates, and whether a credential was completed."
+      },
+      {
+        "section": "Tools and Skills",
+        "suggestion": "Replace 'tools: computers, internet, some programs' and 'skills ... team ... maybe code?' with the exact, verifiable software tools, programming languages, and collaboration skills you actually possess."
+      },
+      {
+        "section": "References",
+        "suggestion": "Remove the line 'references available on request', as it is unnecessary on modern resumes."
+      }
+    ],
+    "atsTips": [
+      "Provide a readable name and contact information at the top instead of '[unreadable]' so an ATS can index your profile.",
+      "Use standard capitalized section headers (Experience, Education, Skills) and real month-and-year dates instead of '20xx - ?' so automated parsers can calculate tenure.",
+      "Eliminate vague phrasing like 'some programs' and 'maybe code?' and list only exact, truthful tool and language names you have actually used."
+    ]
+  },
+  "checks": {
+    "flags": [],
+    "errors": 0,
+    "reviews": 0,
+    "warnings": 0
+  }
+}
