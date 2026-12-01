@@ -17,7 +17,14 @@ const fs = require("fs");
 const startupMkdir = jest.spyOn(fs, "mkdirSync").mockImplementation(() => {
     throw new Error("Deployment filesystem is read-only");
 });
-const app = require("../index");
+const importDirectory = process.cwd();
+let app;
+try {
+    process.chdir(require('path').resolve(__dirname, '..', '..'));
+    app = require("../index");
+} finally {
+    process.chdir(importDirectory);
+}
 const startupDirectoryWrites = startupMkdir.mock.calls.length;
 startupMkdir.mockRestore();
 afterAll(() => {
@@ -39,4 +46,19 @@ test("Vercel entry dispatches liveness and database readiness to the application
     const result = await request(app).get("/health/ready");
     expect(result.status).toBe(200);
     expect(result.body).toEqual({ status: "ready" });
+});
+
+test("frontend files resolve when Vercel starts outside new_code", async () => {
+    const originalDirectory = process.cwd();
+    try {
+        process.chdir(require('path').resolve(__dirname, '..', '..'));
+        for (const url of ['/', '/login.html', '/index.js']) {
+            const response = await request(app).get(url);
+            expect(response.status).toBe(200);
+            expect(response.text).not.toContain('Cannot GET');
+        }
+        expect((await request(app).get('/uploads/private%2epdf')).status).toBe(403);
+    } finally {
+        process.chdir(originalDirectory);
+    }
 });
