@@ -716,3 +716,9 @@ section > p{
   background: #fef2f2;
   color: #b91c1c;
 }
+
+.skills-options.show {
+    display: flex !important;
+    flex-direction: column;
+    gap: 12px;
+}

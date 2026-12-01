@@ -184,18 +184,73 @@ if (skillsToggle && skillsOptions) {
 }
 
 const saveSkillsButton = document.getElementById("save-skills-btn");
+const customSkillInput = document.getElementById("custom-skill-input");
+const addSkillButton = document.getElementById("add-skill-btn");
+let currentSkills = [];
+
+function renderSkillTags() {
+    const selectedSkills = document.getElementById("selected-skills");
+    if (!selectedSkills) return;
+    selectedSkills.innerHTML = "";
+
+    currentSkills.forEach((skillName, index) => {
+        const tag = document.createElement("span");
+        tag.classList.add("skill-tag");
+        tag.style.display = "inline-flex";
+        tag.style.alignItems = "center";
+        tag.style.gap = "6px";
+
+        const text = document.createElement("span");
+        text.textContent = skillName;
+        tag.appendChild(text);
+
+        const removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.textContent = "×";
+        removeBtn.setAttribute("aria-label", `Remove ${skillName}`);
+        removeBtn.style.cssText = "background:none;border:none;color:inherit;cursor:pointer;font-size:15px;line-height:1;padding:0;";
+        removeBtn.addEventListener("click", () => {
+            currentSkills.splice(index, 1);
+            renderSkillTags();
+        });
+        tag.appendChild(removeBtn);
+
+        selectedSkills.appendChild(tag);
+    });
+}
+
+function addSkill(rawSkill) {
+    const skill = String(rawSkill || "").trim();
+    if (!skill) return;
+    const exists = currentSkills.some((s) => s.toLowerCase() === skill.toLowerCase());
+    if (!exists) {
+        currentSkills.push(skill);
+        renderSkillTags();
+    }
+}
+
+if (addSkillButton && customSkillInput) {
+    addSkillButton.addEventListener("click", () => {
+        addSkill(customSkillInput.value);
+        customSkillInput.value = "";
+        customSkillInput.focus();
+    });
+    customSkillInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            addSkill(customSkillInput.value);
+            customSkillInput.value = "";
+        }
+    });
+}
+
+document.querySelectorAll(".skill-suggestion-chip").forEach((chip) => {
+    chip.style.cssText = "background:#f5f3ff;color:#7222ac;border:1px solid #d8b4fe;border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:600;cursor:pointer;";
+    chip.addEventListener("click", () => addSkill(chip.dataset.skill));
+});
 
 if (saveSkillsButton) {
     saveSkillsButton.addEventListener("click", async () => {
-
-        const selectedSkills = [];
-
-        document
-            .querySelectorAll('input[name="skills"]:checked')
-            .forEach((checkbox) => {
-                selectedSkills.push(checkbox.value);
-            });
-
         try {
             const response = await fetch("/api/profile/skills", {
                 method: "PUT",
@@ -203,7 +258,7 @@ if (saveSkillsButton) {
                     "Content-Type": "application/json"
                 },
                 body: JSON.stringify({
-                    skills: selectedSkills
+                    skills: currentSkills
                 })
             });
 
@@ -299,29 +354,8 @@ async function loadSkills() {
         }
 
         const skills = await response.json();
-
-        const selectedSkills =
-            document.getElementById("selected-skills");
-
-        selectedSkills.innerHTML = "";
-
-        skills.forEach((skill) => {
-
-            const checkbox = document.querySelector(
-                `input[name="skills"][value="${skill.skill}"]`
-            );
-
-            if (checkbox) {
-                checkbox.checked = true;
-            }
-
-            const tag = document.createElement("span");
-
-            tag.classList.add("skill-tag");
-            tag.textContent = skill.skill;
-
-            selectedSkills.appendChild(tag);
-        });
+        currentSkills = Array.isArray(skills) ? skills.map((s) => s.skill).filter(Boolean) : [];
+        renderSkillTags();
 
     } catch (error) {
         console.error("Skills loading error:", error);
