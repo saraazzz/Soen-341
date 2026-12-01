@@ -1,5 +1,12 @@
 # Sprint 4 release checklist
 
+## Production verification after PR #103 — November 30
+
+- Merged revision `b21ceaa` deployed successfully as `EnVex1Misvz8tBSzWZHybPujiQ7G` at https://careerconnect-soen341-ten.vercel.app . The startup crash is resolved.
+- Live checks: `/health/live` and `/health/ready` return 200; `/api/jobs` returns 200; anonymous `/api/profile`, `/api/resumes`, `/api/profile/resume`, and `/api/internal/maintenance` return 401. Encoded legacy resume URL `/uploads/private%2epdf` returns 403. Storage configuration reports the R2 upload limit of 1,572,864 bytes.
+- Homepage currently returns `Cannot GET /`: Express's relative static directory resolves from the wrong working directory on Vercel. Local follow-up uses the absolute public directory and tests import from the repository root, homepage/login/script delivery, and private-file blocking. The 196-test Jest suite passed after the code fix; all three updated Vercel-entry tests then passed after adding the new case.
+- Follow-up commit/merge/redeployment is required. Hosted registration/login, posting close/reopen persistence, AI, uploads, and redeployment persistence are not yet verified. Do not close #44 yet.
+
 ## First deployment result — November 30
 
 - Vercel production build of main `4f512b1` completed, but the homepage returned HTTP 500 (`FUNCTION_INVOCATION_FAILED`). Runtime logs identify Multer creating `public/uploads/` synchronously during module import (`ENOENT`). The website is not release-ready.
