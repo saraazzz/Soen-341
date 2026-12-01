@@ -23,7 +23,12 @@ const requireLogin = (req, res, next) => {
     next();
 };
 const storage = multer.diskStorage({
-    destination: "public/uploads/",
+    // A string destination makes Multer create the folder during startup.
+    // Only local uploads need this folder; Vercel uses the R2 routes instead.
+    destination: (req, file, cb) => {
+        const directory = path.join(__dirname, "..", "public", "uploads");
+        fs.mkdir(directory, { recursive: true }, err => cb(err, directory));
+    },
     filename: (req, file, cb) => {
         const ext = path.extname(file.originalname);
         cb(null, `${Date.now()}-${file.fieldname}${ext}`);

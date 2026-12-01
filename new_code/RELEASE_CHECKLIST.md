@@ -1,5 +1,21 @@
 # Sprint 4 release checklist
 
+## First deployment result — November 30
+
+- Vercel production build of main `4f512b1` completed, but the homepage returned HTTP 500 (`FUNCTION_INVOCATION_FAILED`). Runtime logs identify Multer creating `public/uploads/` synchronously during module import (`ENOENT`). The website is not release-ready.
+- Local fix: create the absolute local avatar directory only when a local upload happens. R2 routes do not need this directory. The Vercel entry regression test now rejects startup directory creation. All 196 Jest tests pass on Node 22 after the fix. Commit/push/review/merge and redeployment are pending.
+- Production domain: https://careerconnect-soen341-ten.vercel.app . Initial deployment ID: `8nmH2S2MLiMrG4LAmZuVbyAXbwzj`.
+- All 17 environment variables were saved by Sara, but Vercel displays them as Config for Production and Preview. Restrict production credentials to Production and protect credential values as Secret; editing prompts email verification. No credential values were revealed during inspection.
+- The #44 follow-up `43c4489` is pushed to `sara-sprint4-release` but was not in deployed main. Keep #44 open until the integrated release passes live verification.
+
+## Hosted setup evidence — November 30
+
+- Created the previously absent TiDB `recruiting_website` database using the reviewed base schema (reset statements omitted), migrations 001–007 including both 004 files, and `deployment/sessions.sql`. Every file completed successfully.
+- All ten read-only hosted schema checks passed: accounts, employer/seeker profiles, skills, postings, applications, notifications, matching profiles, resume builder, and sessions.
+- The private ignored `.env.hosted` now selects the application database; production session/maintenance secrets and R2 mode are prepared. Gemini credentials are still missing.
+- Created Vercel Hobby project `careerconnect-soen341` under `soen-341-team-2026`, linked to `saraazzz/Soen-341`, root `new_code`, Express preset. No production deployment or environment import has been completed yet.
+- Database feature/persistence testing, Vercel environment setup, deployment, and live acceptance remain pending. Schema checks alone do not prove feature behavior.
+
 ## Current remaining work — November 30
 
 This section supersedes older pending-merge and account-setup notes below. PRs #99 and #102 have been merged. R2 integration, MySQL sessions, deployment configuration, and the session-driver dependency fix are implemented; the live application release is still pending.

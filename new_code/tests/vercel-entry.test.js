@@ -11,13 +11,22 @@ const originalVercel = process.env.VERCEL;
 process.env.VERCEL = "1";
 const mysql = require("mysql2");
 const mysqlPromise = require("mysql2/promise");
+// Vercel's deployment directory is not writable. Fail immediately if importing
+// the app tries to create a local upload folder before any request is handled.
+const fs = require("fs");
+const startupMkdir = jest.spyOn(fs, "mkdirSync").mockImplementation(() => {
+    throw new Error("Deployment filesystem is read-only");
+});
 const app = require("../index");
+const startupDirectoryWrites = startupMkdir.mock.calls.length;
+startupMkdir.mockRestore();
 afterAll(() => {
     if (originalVercel === undefined) delete process.env.VERCEL;
     else process.env.VERCEL = originalVercel;
 });
 
 test("Vercel import creates pools without issuing schema changes or opening a listener", () => {
+    expect(startupDirectoryWrites).toBe(0);
     expect(mysql.createConnection).not.toHaveBeenCalled();
     expect(mysql.createPool).toHaveBeenCalledWith(expect.objectContaining({ connectionLimit: 2 }));
     expect(mysql.createPool.mock.results[0].value.query).not.toHaveBeenCalled();
