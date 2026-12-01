@@ -199,3 +199,70 @@ if (postalCode.length > 20) {
     }
 
 });
+
+// Auto-format North American phone numbers as (XXX) XXX-XXXX
+const phoneInputEl = document.getElementById('number');
+if (phoneInputEl) {
+    phoneInputEl.addEventListener('input', () => {
+        const digits = phoneInputEl.value.replace(/\D/g, '').slice(0, 10);
+        if (digits.length === 0) {
+            phoneInputEl.value = '';
+        } else if (digits.length <= 3) {
+            phoneInputEl.value = `(${digits}`;
+        } else if (digits.length <= 6) {
+            phoneInputEl.value = `(${digits.slice(0, 3)}) ${digits.slice(3)}`;
+        } else {
+            phoneInputEl.value = `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`;
+        }
+    });
+}
+
+// Auto-format Canadian postal codes as A1A 1A1
+const postalInputEl = document.getElementById('postalCode');
+if (postalInputEl) {
+    postalInputEl.addEventListener('input', () => {
+        const clean = postalInputEl.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+        postalInputEl.value = clean.length > 3 ? `${clean.slice(0, 3)} ${clean.slice(3)}` : clean;
+    });
+}
+
+// Detect city and postal code via browser geolocation + OpenStreetMap Nominatim
+const detectLocationBtn = document.getElementById('detect-location-btn');
+if (detectLocationBtn) {
+    detectLocationBtn.addEventListener('click', () => {
+        if (!navigator.geolocation) {
+            alert('Geolocation is not supported by your browser.');
+            return;
+        }
+        detectLocationBtn.disabled = true;
+        detectLocationBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> Detecting...';
+        navigator.geolocation.getCurrentPosition(
+            async (pos) => {
+                try {
+                    const { latitude, longitude } = pos.coords;
+                    const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}`);
+                    const data = await res.json();
+                    const addr = data.address || {};
+                    const city = addr.city || addr.town || addr.village || '';
+                    const state = addr.state_code || addr.state || '';
+                    const locStr = [city, state].filter(Boolean).join(', ');
+                    if (locStr) document.getElementById('location').value = locStr;
+                    if (addr.postcode && !document.getElementById('postalCode').value) {
+                        document.getElementById('postalCode').value = addr.postcode.toUpperCase();
+                    }
+                } catch {
+                    alert('Could not look up your city. Please enter it manually.');
+                } finally {
+                    detectLocationBtn.disabled = false;
+                    detectLocationBtn.innerHTML = '<i class="bi bi-geo-alt"></i> Detect my city';
+                }
+            },
+            () => {
+                alert('Location permission was denied. Please enter your location manually.');
+                detectLocationBtn.disabled = false;
+                detectLocationBtn.innerHTML = '<i class="bi bi-geo-alt"></i> Detect my city';
+            },
+            { timeout: 8000 }
+        );
+    });
+}

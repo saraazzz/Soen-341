@@ -1,9 +1,12 @@
 const jobDetail = document.getElementById("job-detail");
 const applyJobLink = document.getElementById("apply-job-link");
+const jobFeedbackBtn = document.getElementById("job-feedback-btn");
+const jobFeedbackPanel = document.getElementById("job-feedback-panel");
 const confirmation = document.getElementById("confirmation");
 const pageMessage = document.getElementById("page-message");
 const params = new URLSearchParams(window.location.search);
 const jobId = Number(params.get("id"));
+let currentJob = null;
 
 function showPageMessage(message) {
     pageMessage.hidden = false;
@@ -102,9 +105,13 @@ async function loadJob() {
             showPageMessage('Employers can post jobs, but only job seekers can apply.');
             return;
         }
+        currentJob = job;
         if (applyJobLink) {
             applyJobLink.href = `apply.html?id=${jobId}`;
             applyJobLink.hidden = false;
+        }
+        if (jobFeedbackBtn) {
+            jobFeedbackBtn.hidden = false;
         }
     } catch (error) {
         console.error('Job detail error:', error);
@@ -117,5 +124,56 @@ async function loadJob() {
     }
 }
 retryJob.addEventListener('click', loadJob);
+
+function renderJobFeedback(f) {
+    const list = arr => (arr || []).map(x => `<li>${escapeHtml(x)}</li>`).join('');
+    const gaps = (f.gapsVsPosting || [])
+        .map(g => `<li><strong>${escapeHtml(g.requirement)}</strong> [${escapeHtml(g.status)}]<br><em>Resume evidence:</em> ${escapeHtml(g.evidence)}</li>`)
+        .join('');
+    const edits = (f.suggestedEdits || [])
+        .map(e => `<li><strong>${escapeHtml(e.section)}:</strong> ${escapeHtml(e.suggestion)}</li>`)
+        .join('');
+
+    return `
+        <div class="feedback-card">
+            <h3>Resume score: ${escapeHtml(String(f.overallScore))}/100${f.matchScore != null ? ` | Job match: ${escapeHtml(String(f.matchScore))}/100` : ''}</h3>
+            <p>${escapeHtml(f.summary)}</p>
+            <h4>Strengths</h4><ul>${list(f.strengths)}</ul>
+            ${gaps ? `<h4>Gaps vs. the job posting</h4><ul>${gaps}</ul>` : ''}
+            <h4>Suggested edits</h4><ul>${edits}</ul>
+            <h4>ATS tips</h4><ul>${list(f.atsTips)}</ul>
+        </div>`;
+}
+
+if (jobFeedbackBtn && jobFeedbackPanel) {
+    jobFeedbackBtn.addEventListener('click', async () => {
+        if (!currentJob) return;
+        const jobPosting = [
+            `Job title: ${currentJob.title || 'Not provided'}`,
+            `Company: ${currentJob.company_name || 'Not provided'}`,
+            `Location: ${currentJob.location || 'Not provided'}`,
+            `Category: ${currentJob.category || 'Not provided'}`,
+            `Job type: ${currentJob.job_type || 'Not provided'}`,
+            `Description and requirements:\n${currentJob.description || 'Not provided'}`
+        ].join('\n');
+
+        jobFeedbackBtn.disabled = true;
+        jobFeedbackPanel.innerHTML = '<p>Analyzing your resume against this job...</p>';
+        try {
+            const res = await fetch('/api/feedback', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ jobPosting })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
+            jobFeedbackPanel.innerHTML = renderJobFeedback(data);
+        } catch (err) {
+            jobFeedbackPanel.innerHTML = `<p class="feedback-error">Could not get feedback: ${escapeHtml(err.message)}</p>`;
+        } finally {
+            jobFeedbackBtn.disabled = false;
+        }
+    });
+}
 
 loadJob();

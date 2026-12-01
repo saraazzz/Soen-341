@@ -185,6 +185,133 @@ router.post('/', (req, res) => {
   );
 });
 
+const SCORE_JOBS_SCHEMA = {
+  type: 'object',
+  properties: {
+    scores: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          id: { type: 'integer' },
+          matchScore: { type: 'integer', minimum: 0, maximum: 100 }
+        },
+        required: ['id', 'matchScore'],
+        additionalProperties: false
+      }
+    }
+  },
+  required: ['scores'],
+  additionalProperties: false
+};
+
+const SCORE_JOBS_PROMPT = `You are a job-resume matching scorer. Given a candidate's resume and a list of open job postings, score how well the resume fits each job from 0 to 100.
+Base scores strictly on the skills, experience, and qualifications present in the resume compared to each job's title, category, and description.
+Return ONLY valid JSON with this exact shape:
+{ "scores": [{ "id": number, "matchScore": number }] }`;
+
+router.post('/score-jobs', (req, res) => {
+  if (!req.session || !req.session.userId) {
+    return res.status(401).json({ error: 'Please log in first.' });
+  }
+  if (req.session.role !== 'job_seeker') {
+    return res.status(403).json({ error: 'Only job seekers can score jobs against their resume.' });
+  }
+  if (!process.env.GEMINI_API_KEY) {
+    return res.status(500).json({ error: 'GEMINI_API_KEY is not set on the server.' });
+  }
+
+  const db = req.app.get('db');
+  if (!db) {
+    return res.status(500).json({ error: 'Database not available.' });
+  }
+
+  db.query(
+    'SELECT resume_path FROM job_seeker_profiles WHERE user_id = ?',
+    [req.session.userId],
+    async (dbError, rows) => {
+      try {
+        if (dbError) {
+          console.error('Resume lookup error:', dbError);
+          return res.status(500).json({ error: 'Could not load your resume.' });
+        }
+
+        const { parts } = await readResumeParts(rows[0]?.resume_path, {
+          maxBytes: MAX_RESUME_BYTES,
+          maxTextChars: MAX_RESUME_TEXT_CHARS
+        });
+
+        const customJobs = Array.isArray(req.body?.jobs) ? req.body.jobs.slice(0, 30) : null;
+        const jobs = customJobs
+          ? customJobs.map(j => ({
+              id: j.id,
+              title: String(j.title || '').slice(0, 120),
+              company: String(j.company_name || j.company || '').slice(0, 100),
+              location: String(j.location || '').slice(0, 100),
+              category: String(j.category || '').slice(0, 80),
+              job_type: String(j.job_type || '').slice(0, 40),
+              description: String(j.description || '').slice(0, 600)
+            })).filter(j => j.id !== undefined && j.title)
+          : await new Promise((resolve, reject) => {
+              db.query(
+                `SELECT id, title, company, location, category, job_type, LEFT(description, 600) AS description
+                 FROM jobs
+                 WHERE archived_at IS NULL AND (deadline_at IS NULL OR deadline_at > UTC_TIMESTAMP())
+                 ORDER BY created_at DESC
+                 LIMIT 30`,
+                (err, results) => (err ? reject(err) : resolve(results || []))
+              );
+            });
+
+        if (jobs.length === 0) {
+          return res.json({ scores: {} });
+        }
+
+        const slot = limiter.take(req.session.userId);
+        res.set('X-RateLimit-Remaining', String(slot.remaining));
+        if (!slot.allowed) {
+          const minutes = Math.ceil(slot.retryAfterSec / 60);
+          res.set('Retry-After', String(slot.retryAfterSec));
+          return res.status(429).json({
+            error: `You have reached the limit of ${LIMIT_MAX} AI requests per ${LIMIT_WINDOW_MINUTES} minutes. Try again in ${minutes} minute${minutes === 1 ? '' : 's'}.`,
+            code: 'USER_LIMIT'
+          });
+        }
+
+        const jobListText = jobs
+          .map(j => `ID ${j.id}: ${j.title} | ${j.company} | ${j.location} | ${j.category} | ${j.job_type}\n${j.description || ''}`)
+          .join('\n---\n');
+
+        const aiResponse = await callGemini({
+          systemPrompt: SCORE_JOBS_PROMPT,
+          parts: [...parts, { text: `Open job postings:\n${jobListText}` }],
+          schema: SCORE_JOBS_SCHEMA,
+          model: MODEL,
+          maxOutputTokens: 2048,
+          temperature: 0.2,
+          timeoutMs: FEEDBACK_TIMEOUT_MS
+        });
+
+        const scores = {};
+        if (aiResponse && Array.isArray(aiResponse.scores)) {
+          for (const item of aiResponse.scores) {
+            if (Number.isInteger(item?.id) && typeof item?.matchScore === 'number') {
+              scores[item.id] = Math.max(0, Math.min(100, Math.round(item.matchScore)));
+            }
+          }
+        }
+        res.json({ scores });
+      } catch (err) {
+        if (err instanceof AiError) {
+          return res.status(err.status).json({ error: err.message, code: err.code });
+        }
+        console.error('Score jobs error:', err.message);
+        res.status(500).json({ error: 'Could not score jobs against your resume.' });
+      }
+    }
+  );
+});
+
 // Exposed so evaluation/run-evaluation.js tests the exact prompt, schema and model used here.
 router.SYSTEM_PROMPT = SYSTEM_PROMPT;
 router.FEEDBACK_SCHEMA = FEEDBACK_SCHEMA;

@@ -327,6 +327,27 @@ app.get("/api/test", (req, res) => {
 });
 
 
+const dns = require("dns");
+
+async function hasValidEmailDomain(email) {
+    if (process.env.NODE_ENV === "test") return true;
+    const parts = String(email || "").trim().split("@");
+    if (parts.length !== 2 || !parts[1]) return false;
+    const domain = parts[1];
+    try {
+        const records = await Promise.race([
+            dns.promises.resolveMx(domain),
+            new Promise((_, reject) => setTimeout(() => reject(new Error("ETIMEOUT")), 3000))
+        ]);
+        return Array.isArray(records) && records.length > 0;
+    } catch (err) {
+        if (err && (err.code === "ENOTFOUND" || err.code === "ENODATA" || err.code === "EBADNAME")) {
+            return false;
+        }
+        return true; // Fail open on transient network/DNS timeouts
+    }
+}
+
 app.post("/api/register/job-seeker", async (req, res) => {
 
     const {
@@ -337,6 +358,9 @@ app.post("/api/register/job-seeker", async (req, res) => {
     } = req.body;
 
     try {
+        if (!(await hasValidEmailDomain(email))) {
+            return res.status(400).json({ message: "That email domain cannot receive emails. Please use a valid email address." });
+        }
 
         // Hash the password
         const hashedPassword = await bcrypt.hash(password, 10);
@@ -415,6 +439,10 @@ app.post("/api/register/employer", async (req, res) => {
     } = req.body;
 
     try {
+        if (!(await hasValidEmailDomain(email))) {
+            return res.status(400).json({ message: "That email domain cannot receive emails. Please use a valid email address." });
+        }
+
         const hashedPassword = await bcrypt.hash(password, 10);
 
         const userSql = `
@@ -1348,6 +1376,73 @@ const APPLICATION_STATUSES = [
     "Offered",
     "Rejected"
 ];
+
+app.get("/api/external-jobs", async (req, res) => {
+    if (!req.session || !req.session.userId) {
+        return res.status(401).json({ message: "Please log in first." });
+    }
+    const stripHtml = (html) => String(html || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 800);
+    const fetchJson = async (url) => {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 10000);
+        try {
+            const response = await fetch(url, { signal: controller.signal });
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            return await response.json();
+        } finally {
+            clearTimeout(timer);
+        }
+    };
+
+    try {
+        const [remotiveRes, arbeitnowRes] = await Promise.allSettled([
+            fetchJson("https://remotive.com/api/remote-jobs?limit=8"),
+            fetchJson("https://www.arbeitnow.com/api/job-board-api")
+        ]);
+
+        const jobs = [];
+        if (remotiveRes.status === "fulfilled" && Array.isArray(remotiveRes.value?.jobs)) {
+            remotiveRes.value.jobs.slice(0, 8).forEach((job, idx) => {
+                jobs.push({
+                    id: 1000000 + idx,
+                    title: job.title || "Untitled Role",
+                    company_name: job.company_name || "Company",
+                    location: job.candidate_required_location || "Remote",
+                    category: job.category || "General",
+                    job_type: (job.job_type || "Full-time").replace(/_/g, "-"),
+                    description: stripHtml(job.description),
+                    created_at: job.publication_date || new Date().toISOString(),
+                    externalUrl: job.url || "",
+                    isExternal: true
+                });
+            });
+        }
+        if (arbeitnowRes.status === "fulfilled" && Array.isArray(arbeitnowRes.value?.data)) {
+            arbeitnowRes.value.data.slice(0, 8).forEach((job, idx) => {
+                jobs.push({
+                    id: 2000000 + idx,
+                    title: job.title || "Untitled Role",
+                    company_name: job.company_name || "Company",
+                    location: job.remote ? "Remote" : (job.location || "Not listed"),
+                    category: (Array.isArray(job.tags) && job.tags[0]) || "General",
+                    job_type: (Array.isArray(job.job_types) && job.job_types[0]) || "Full-time",
+                    description: stripHtml(job.description),
+                    created_at: job.created_at ? new Date(job.created_at * 1000).toISOString() : new Date().toISOString(),
+                    externalUrl: job.url || "",
+                    isExternal: true
+                });
+            });
+        }
+
+        if (jobs.length === 0 && remotiveRes.status === "rejected" && arbeitnowRes.status === "rejected") {
+            return res.status(502).json({ message: "Could not reach online job boards right now." });
+        }
+        res.json(jobs);
+    } catch (error) {
+        console.error("External jobs fetch error:", error.message);
+        res.status(502).json({ message: "Could not load online jobs right now." });
+    }
+});
 
 app.get("/api/jobs", (req, res) => {
 
