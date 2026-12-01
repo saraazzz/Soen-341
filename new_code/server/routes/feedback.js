@@ -12,7 +12,7 @@ const { validateFeedback } = require('../ai/validate-feedback');
 const { AiError } = require('../ai/errors');
 const { createRateLimiter } = require('../ai/rate-limit');
 
-const MODEL = process.env.GEMINI_MODEL || 'gemini-4-hydrogen';
+const MODEL = process.env.GEMINI_MODEL || 'gemini-flash-lite-latest';
 const MAX_RESUME_BYTES = 10 * 1024 * 1024;
 const MAX_RESUME_TEXT_CHARS = 100_000;
 const FEEDBACK_TIMEOUT_MS = Number(process.env.GEMINI_TIMEOUT_MS) || 45_000;
@@ -184,5 +184,10 @@ router.post('/', (req, res) => {
     }
   );
 });
+
+// Exposed so evaluation/run-evaluation.js tests the exact prompt, schema and model used here.
+router.SYSTEM_PROMPT = SYSTEM_PROMPT;
+router.FEEDBACK_SCHEMA = FEEDBACK_SCHEMA;
+router.MODEL = MODEL;
 
 module.exports = router;

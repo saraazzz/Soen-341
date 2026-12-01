@@ -1,0 +1,23 @@
+Maya Chen
+Montreal, QC | maya.chen@example.com | 514-555-0101
+
+SUMMARY
+Full-stack developer with 6 years of experience building web applications with JavaScript, TypeScript and Node.js.
+
+EXPERIENCE
+Senior Software Developer, Lumen Retail Tech (Montreal) - 2022 to present
+- Led a team of 4 developers building a Node.js and Express order-management API used by 120 stores.
+- Reduced average API response time from 900 ms to 240 ms by adding MySQL indexes and caching.
+- Raised automated test coverage from 52% to 88% with Jest and added GitHub Actions CI.
+- Reviewed an average of 10 pull requests per week and mentored 2 junior developers.
+
+Software Developer, BrightPath Studio (Montreal) - 2020 to 2022
+- Built React front ends and REST APIs in Node.js for 8 client projects.
+- Designed PostgreSQL schemas and wrote SQL reports for the finance team.
+- Containerized 3 services with Docker.
+
+EDUCATION
+B.Sc. Computer Science, Concordia University - 2020
+
+SKILLS
+JavaScript, TypeScript, Node.js, Express, React, MySQL, PostgreSQL, REST APIs, Git, Jest, GitHub Actions, Docker, AWS (EC2, S3)

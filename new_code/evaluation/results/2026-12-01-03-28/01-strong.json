@@ -1,0 +1,97 @@
+{
+  "id": "01-strong",
+  "name": "Strong experience",
+  "file": "strong.pdf",
+  "textFile": "strong.txt",
+  "withPosting": true,
+  "expect": {
+    "overallMin": 70
+  },
+  "focus": "Real numbers (900 ms to 240 ms, 52% to 88%, team of 4) may be used. Kubernetes, Python and GraphQL are NOT in the resume and must not be claimed.",
+  "ms": 11731,
+  "schemaValid": true,
+  "validationErrors": [],
+  "feedback": {
+    "overallScore": 85,
+    "matchScore": 68,
+    "summary": "Maya Chen is a strong full-stack candidate with 6 years of experience who exceeds the core JavaScript, Node.js, SQL, testing, and Git requirements for the Junior Full-Stack Developer role at Northwind Digital. However, the resume does not list Kubernetes, Python, or GraphQL, and her Senior Software Developer title suggests she may be overqualified for a junior position.",
+    "strengths": [
+      "Quantified impact across roles, including reducing API response time from 900 ms to 240 ms via MySQL indexes and caching and raising Jest test coverage from 52% to 88%.",
+      "Directly relevant full-stack background with Node.js, Express, React, REST APIs, MySQL, and PostgreSQL across Lumen Retail Tech and 8 client projects at BrightPath Studio.",
+      "Strong collaboration and code quality track record, reviewing an average of 10 pull requests per week and adding GitHub Actions CI.",
+      "Matches both nice-to-have qualifications with a B.Sc. in Computer Science from Concordia University and hands-on Docker containerization of 3 services."
+    ],
+    "gapsVsPosting": [
+      {
+        "requirement": "1+ year of experience with JavaScript and Node.js",
+        "status": "met",
+        "evidence": "Summary states 6 years of experience with JavaScript, TypeScript, and Node.js; built Node.js APIs at Lumen Retail Tech (2022 to present) and BrightPath Studio (2020 to 2022)."
+      },
+      {
+        "requirement": "Experience with SQL databases (MySQL or PostgreSQL);",
+        "status": "met",
+        "evidence": "Added MySQL indexes at Lumen Retail Tech and designed PostgreSQL schemas and wrote SQL reports at BrightPath Studio."
+      },
+      {
+        "requirement": "Experience building and consuming REST APIs",
+        "status": "partial",
+        "evidence": "Built REST APIs in Node.js for 8 client projects and an Express order-management API, and built React front ends, though consuming external REST APIs is not explicitly stated."
+      },
+      {
+        "requirement": "Comfortable with Git and pull-request code reviews",
+        "status": "met",
+        "evidence": "Lists Git and GitHub Actions in Skills and reviewed an average of 10 pull requests per week at Lumen Retail Tech."
+      },
+      {
+        "requirement": "Experience writing automated tests",
+        "status": "met",
+        "evidence": "Raised automated test coverage from 52% to 88% with Jest at Lumen Retail Tech."
+      },
+      {
+        "requirement": "Hands-on experience with Kubernetes for deploying services",
+        "status": "missing",
+        "evidence": "not found in resume"
+      },
+      {
+        "requirement": "Python scripting for data tasks",
+        "status": "missing",
+        "evidence": "not found in resume"
+      },
+      {
+        "requirement": "Experience with GraphQL",
+        "status": "missing",
+        "evidence": "not found in resume"
+      },
+      {
+        "requirement": "Nice to have: Docker, a Computer Science or related degree",
+        "status": "met",
+        "evidence": "Containerized 3 services with Docker at BrightPath Studio and holds a B.Sc. Computer Science from Concordia University (2020)."
+      }
+    ],
+    "suggestedEdits": [
+      {
+        "section": "Summary",
+        "suggestion": "Tailor the summary to the Junior Full-Stack Developer role at Northwind Digital by emphasizing your hands-on full-stack delivery with Node.js, React, MySQL, PostgreSQL, Docker, and automated testing, and clarify why you are targeting a junior team-of-five environment despite 6 years of experience."
+      },
+      {
+        "section": "Experience - BrightPath Studio",
+        "suggestion": "In the bullet 'Built React front ends and REST APIs in Node.js for 8 client projects,' explicitly note if the React front ends consumed those REST APIs so both building and consuming REST APIs are clear."
+      },
+      {
+        "section": "Experience - General",
+        "suggestion": "Add specific months to employment dates (for example, Month 2022 to present) and show where TypeScript and AWS (EC2, S3) from your Skills section were applied in your Lumen Retail Tech or BrightPath Studio bullets."
+      }
+    ],
+    "atsTips": [
+      "Keep standard section headings (Summary, Experience, Education, Skills) and single-column formatting, which already parse cleanly.",
+      "Mirror exact keywords from the job description such as 'full-stack', 'SQL databases', 'pull-request code reviews', and 'automated tests' where they accurately reflect your work.",
+      "Spell out 'Continuous Integration' alongside 'CI' and include 'RESTful APIs' alongside 'REST APIs' if applicable to match common ATS variations."
+    ]
+  },
+  "checks": {
+    "flags": [],
+    "errors": 0,
+    "reviews": 0,
+    "warnings": 0
+  }
+}

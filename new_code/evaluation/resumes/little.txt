@@ -1,0 +1,23 @@
+Sam Roy
+Laval, QC | sam.roy@example.com
+
+SUMMARY
+First-year computer science student looking for a first software role.
+
+EDUCATION
+B.Eng. Computer Science (in progress), first year - expected 2029
+
+PROJECTS
+To-do list web app (course project, 2026)
+- Built a simple to-do list with HTML, CSS and JavaScript.
+- Practised basic Git commands (commit and push) for the project.
+
+Number guessing game in Python (personal, 2026)
+- Wrote a small command-line game to practise Python loops and functions.
+
+VOLUNTEER
+Library helper, Laval Public Library - 2 months
+- Shelved books and helped visitors find sections.
+
+SKILLS
+HTML, CSS, basic JavaScript, basic Python, basic Git
