@@ -19,6 +19,13 @@ const profilePic = document.querySelector('.profile-picture img');
 const userFile = document.getElementById('file-path');
 
 
+function setProfileValue(id, value, emptyText) {
+    const field = document.getElementById(id);
+    const missing = value == null || String(value).trim() === "";
+    field.textContent = missing ? emptyText : value;
+    field.classList.toggle("is-empty", missing);
+}
+
 // Load the logged-in user's profile
 async function loadProfile() {
 
@@ -60,12 +67,10 @@ if (!response.ok) {
         profile.email;
 
     // Display phone
-    document.getElementById('profile-phone').textContent =
-        profile.phone || 'Not provided';
+    setProfileValue('profile-phone', profile.phone, 'Not provided');
 
     // Display location
-    document.getElementById('profile-location').textContent =
-        profile.location || 'Not provided';
+    setProfileValue('profile-location', profile.location, 'Not provided');
 
     if (profile.address) {
         document.getElementById('profile-address').textContent = profile.address;
@@ -78,8 +83,7 @@ if (!response.ok) {
     }
 
     // Display About Me
-    document.getElementById('profile-about').textContent =
-        profile.about || 'No information provided.';
+    setProfileValue('profile-about', profile.about, 'No information provided.');
 
     // Display profile picture
     if (profile.profile_picture) {
@@ -106,7 +110,7 @@ if (!response.ok) {
             resumeIframe.src = "/api/profile/resume/preview";
         } else {
             resumeIframe.removeAttribute("sandbox");
-            resumeIframe.src = profile.resume_path;
+            resumeIframe.src = "/api/profile/resume";
         }
         resumePreview.removeAttribute("hidden");
         resumeBox.setAttribute("hidden", "hidden");
@@ -254,6 +258,8 @@ if (saveResumeBtn && resumeFileInput) {
         const file = resumeFileInput.files[0];
         if (!file) return alert("Please select a file first.");
 
+        const settings = await (window.storageSettings || Promise.resolve({ maxUploadBytes: 10 * 1024 * 1024 }));
+        if (file.size > settings.maxUploadBytes) { alert(`Choose a file no larger than ${settings.maxUploadBytes / 1024 / 1024} MB.`); return; }
         const formData = new FormData();
         formData.append("resume", file);
 
@@ -358,6 +364,8 @@ deleteAvatarBtn?.addEventListener('click', async () => {
 if (userFile) {
     userFile.addEventListener('change', async function () {
         if (!this.files[0]) return;
+        const settings = await (window.storageSettings || Promise.resolve({ maxUploadBytes: 10 * 1024 * 1024 }));
+        if (this.files[0].size > settings.maxUploadBytes) { alert(`Choose an image no larger than ${settings.maxUploadBytes / 1024 / 1024} MB.`); return; }
 
         const formData = new FormData();
         formData.append('avatar', this.files[0]);

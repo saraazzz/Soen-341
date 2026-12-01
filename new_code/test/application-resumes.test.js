@@ -8,7 +8,8 @@ const {
     storeUploadedFile,
     resolveStoredResume,
     resolveStoredApplicationDocument,
-    unlinkPublicUpload
+    unlinkPublicUpload,
+    migrateLegacyProfileResumes
 } = require("../server/application-resumes");
 
 function temporaryDirectory() {
@@ -153,4 +154,63 @@ test("replacing a profile resume cannot delete a private application copy", () =
     unlinkPublicUpload(path.relative(publicRoot, privateResume), publicRoot);
 
     assert.equal(fs.readFileSync(privateResume, "utf8"), "keep");
+});
+
+test("legacy resumes are moved out of public uploads", () => {
+    const publicRoot = temporaryDirectory();
+    const privateRoot = temporaryDirectory();
+    const uploadsRoot = path.join(publicRoot, "uploads");
+
+    fs.mkdirSync(uploadsRoot);
+    fs.writeFileSync(path.join(uploadsRoot, "resume.pdf"), "resume bytes");
+
+    migrateLegacyProfileResumes(publicRoot, privateRoot);
+
+    assert.equal(fs.existsSync(path.join(uploadsRoot, "resume.pdf")), false);
+    assert.equal(fs.readFileSync(path.join(privateRoot, "resume.pdf"), "utf8"), "resume bytes");
+});
+
+test("legacy resume filename collision preserves both files", () => {
+    const publicRoot = temporaryDirectory();
+    const privateRoot = temporaryDirectory();
+    const uploadsRoot = path.join(publicRoot, "uploads");
+
+    fs.mkdirSync(uploadsRoot);
+    fs.writeFileSync(path.join(uploadsRoot, "resume.pdf"), "legacy resume bytes");
+    fs.writeFileSync(path.join(privateRoot, "resume.pdf"), "private resume bytes");
+
+    assert.throws(
+        () => migrateLegacyProfileResumes(publicRoot, privateRoot),
+        { code: "RESUME_MIGRATION_COLLISION" }
+    );
+
+    assert.equal(fs.readFileSync(path.join(uploadsRoot, "resume.pdf"), "utf8"), "legacy resume bytes");
+    assert.equal(fs.readFileSync(path.join(privateRoot, "resume.pdf"), "utf8"), "private resume bytes");
+});
+
+test("legacy resume migration falls back to copy across filesystems", () => {
+    const publicRoot = temporaryDirectory();
+    const privateRoot = temporaryDirectory();
+    const uploadsRoot = path.join(publicRoot, "uploads");
+    const source = path.join(uploadsRoot, "resume.pdf");
+    const destination = path.join(privateRoot, "resume.pdf");
+
+    fs.mkdirSync(uploadsRoot);
+    fs.writeFileSync(source, "resume bytes");
+
+    const originalRenameSync = fs.renameSync;
+    fs.renameSync = () => {
+        const error = new Error("simulated cross-filesystem move");
+        error.code = "EXDEV";
+        throw error;
+    };
+
+    try {
+        migrateLegacyProfileResumes(publicRoot, privateRoot);
+    } finally {
+        fs.renameSync = originalRenameSync;
+    }
+
+    assert.equal(fs.existsSync(source), false);
+    assert.equal(fs.readFileSync(destination, "utf8"), "resume bytes");
 });
