@@ -35,5 +35,10 @@
   },
   "engines": {
     "node": "22.x"
+  },
+  "overrides": {
+    "express-mysql-session": {
+      "mysql2": "$mysql2"
+    }
   }
 }

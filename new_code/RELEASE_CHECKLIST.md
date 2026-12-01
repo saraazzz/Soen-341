@@ -1,8 +1,10 @@
 # Sprint 4 release checklist
 
-> **Current integration status — November 30:** Latest main (`dd78158`) and Angelina's reviewed fixes (`74ed3b2`) have been combined with Sara's release changes locally. The pending merge preserves MySQL sessions/TLS, R2 storage, local private-file protections, resume-builder ownership, and the shared AI reader/rate limit. Local Node 24 validation passed 186 Jest tests plus 45 Node tests (231 total). This supersedes earlier entries below saying these branches still need code integration. The merge is awaiting Sara's manual commit; no production deployment or hosted acceptance test is claimed.
+> **Current integration status — November 30:** Latest main (`dd78158`) and Angelina's reviewed fixes (`74ed3b2`) have been combined with Sara's release changes locally. The pending merge preserves MySQL sessions/TLS, R2 storage, local private-file protections, resume-builder ownership, and the shared AI reader/rate limit. Local Node 24 validation passed 186 Jest tests plus 45 Node tests (231 total). This supersedes earlier entries below saying these branches still need code integration. PR #99 was merged into main as `389db93`; no production deployment or hosted acceptance test is claimed.
 >
-> Still pending: Node 22 release validation, the documented dependency advisory, reviewed TiDB schema import, Vercel production configuration, live AI/browser checks, and persistence after redeployment. SQL migrations were reviewed but not executed as part of this merge.
+> **Deployment follow-up — November 30:** The session library now uses the same mysql2 3.24.6 as the app, enforced by a scoped dependency override and corrected lockfile. A clean install confirms deduplication. All 231 tests pass on Node v22.23.5 (186 Jest + 45 Node). `npm audit --omit=dev` reports zero vulnerabilities; 18 moderate development-tool dependency entries remain. These findings supersede the earlier unresolved production-driver advisory below. The dependency fix awaits Sara's manual commit.
+>
+> Still pending: reviewed TiDB schema import, Vercel production configuration, live AI/browser checks, and persistence after redeployment. SQL migrations were reviewed but not executed as part of this merge.
 
 Submission: November 30. This is an execution checklist, not a claim that deployment has passed. Sara records the final evidence with the relevant feature owner.
 
