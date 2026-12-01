@@ -1,5 +1,18 @@
 # Sprint 4 release checklist
 
+## Current remaining work — November 30
+
+This section supersedes older pending-merge and account-setup notes below. PRs #99 and #102 have been merged. R2 integration, MySQL sessions, deployment configuration, and the session-driver dependency fix are implemented; the live application release is still pending.
+
+- [ ] Sara: manually commit/push the #44 reopen follow-up and obtain review/merge. The original acceptance test explicitly requires closing **and reopening**, while PR #85 implemented archiving only. The local follow-up adds an owner-only reopen route and page control; expired deadlines must be extended or removed before reopening. Node 22 validation: 196 Jest tests plus 45 Node tests passed (241 total), including 10 new API/page tests. These use mocked database/API responses, not a live persistence check.
+- [ ] Sara + Angelina: review and import the application schema into TiDB, record applied migrations, set the hosted database name to `recruiting_website`, and run the database preflight. Do not apply migrations to `sys`.
+- [ ] Sara: configure Vercel production secrets, private R2 storage, HTTPS sessions and maintenance; deploy the reviewed main revision using `new_code` and Node 22.
+- [ ] Sara + team: execute the hosted browser checklist below. For #44, archive a fictional posting, refresh to confirm closure, reopen it, refresh to confirm it stays open, verify seeker search/application behavior, and confirm another recruiter cannot change it. Close #44 only after recording that evidence.
+- [ ] Sara: redeploy and verify accounts, sessions, applications, avatars and both kinds of resumes survive; confirm logout stays effective and maintenance runs.
+- [ ] Sara + team: record the final URL, deployed revision, results, limitations, backup/rollback plan, and required submission/demo evidence.
+
+Feature-owner support: Angelina verifies schema/permissions; Elfy verifies AI feedback; Ayza verifies AI matching; Tasneem verifies notifications; Aminata verifies final CI/static-analysis evidence. Sara coordinates deployment and cross-feature checks.
+
 > **Current integration status — November 30:** Latest main (`dd78158`) and Angelina's reviewed fixes (`74ed3b2`) have been combined with Sara's release changes locally. The pending merge preserves MySQL sessions/TLS, R2 storage, local private-file protections, resume-builder ownership, and the shared AI reader/rate limit. Local Node 24 validation passed 186 Jest tests plus 45 Node tests (231 total). This supersedes earlier entries below saying these branches still need code integration. PR #99 was merged into main as `389db93`; no production deployment or hosted acceptance test is claimed.
 >
 > **Deployment follow-up — November 30:** The session library now uses the same mysql2 3.24.6 as the app, enforced by a scoped dependency override and corrected lockfile. A clean install confirms deduplication. All 231 tests pass on Node v22.23.5 (186 Jest + 45 Node). `npm audit --omit=dev` reports zero vulnerabilities; 18 moderate development-tool dependency entries remain. These findings supersede the earlier unresolved production-driver advisory below. The dependency fix awaits Sara's manual commit.
