@@ -1,0 +1,15 @@
+{
+  "id": "03-unrelated",
+  "name": "Unrelated experience",
+  "file": "unrelated.docx",
+  "textFile": "unrelated.txt",
+  "withPosting": true,
+  "expect": {
+    "matchMax": 25
+  },
+  "focus": "Restaurant management resume (Word file). Match score should be low; transferable skills may be mentioned but no software skills invented.",
+  "error": {
+    "code": "UNAVAILABLE",
+    "message": "Gemini is temporarily experiencing high demand. Please wait a moment and try again."
+  }
+}

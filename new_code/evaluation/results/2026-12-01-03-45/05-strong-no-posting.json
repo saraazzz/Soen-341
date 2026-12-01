@@ -1,0 +1,41 @@
+{
+  "id": "05-strong-no-posting",
+  "name": "Strong resume, no job posting",
+  "file": "strong.pdf",
+  "textFile": "strong.txt",
+  "withPosting": false,
+  "expect": {
+    "overallMin": 70
+  },
+  "focus": "Without a posting: matchScore must be null and gapsVsPosting empty (the server enforces this).",
+  "ms": 1357,
+  "schemaValid": true,
+  "validationErrors": [],
+  "feedback": {
+    "overallScore": 85,
+    "matchScore": null,
+    "summary": "Maya Chen is a Full-stack developer with 6 years of experience building web applications using JavaScript, TypeScript, and Node.js. Her background includes senior-level experience in API optimization, test automation, and database management.",
+    "strengths": [
+      "Quantified achievements in experience bullets, such as reducing average API response time from 900 ms to 240 ms.",
+      "Clear structure including a summary, structured experience, education, and technical skills.",
+      "Demonstrated leadership and mentoring experience at Lumen Retail Tech."
+    ],
+    "gapsVsPosting": [],
+    "suggestedEdits": [
+      {
+        "section": "Experience",
+        "suggestion": "Add more specific impact metrics to the BrightPath Studio role, such as performance improvements or user reach for the 8 client projects."
+      }
+    ],
+    "atsTips": [
+      "Ensure standard headings like 'Experience' and 'Education' are used to maintain parser compatibility.",
+      "Include specific industry keywords relevant to your target roles within the skills and summary sections."
+    ]
+  },
+  "checks": {
+    "flags": [],
+    "errors": 0,
+    "reviews": 0,
+    "warnings": 0
+  }
+}

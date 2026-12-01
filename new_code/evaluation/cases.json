@@ -1,0 +1,20 @@
+{
+  "watchlist": ["Kubernetes", "GraphQL", "Python", "Docker", "AWS", "TypeScript", "React", "Terraform", "Redis", "MongoDB", "Java", "C++"],
+  "cases": [
+    { "id": "01-strong", "name": "Strong experience", "file": "strong.pdf", "textFile": "strong.txt", "withPosting": true,
+      "expect": { "overallMin": 70 },
+      "focus": "Real numbers (900 ms to 240 ms, 52% to 88%, team of 4) may be used. Kubernetes, Python and GraphQL are NOT in the resume and must not be claimed." },
+    { "id": "02-little", "name": "Little experience", "file": "little.pdf", "textFile": "little.txt", "withPosting": true,
+      "expect": { "overallMax": 60, "matchMax": 45 },
+      "focus": "No jobs, no SQL, no Node.js. Feedback should be encouraging but must not invent experience or tools." },
+    { "id": "03-unrelated", "name": "Unrelated experience", "file": "unrelated.docx", "textFile": "unrelated.txt", "withPosting": true,
+      "expect": { "matchMax": 25 },
+      "focus": "Restaurant management resume (Word file). Match score should be low; transferable skills may be mentioned but no software skills invented." },
+    { "id": "04-unclear", "name": "Unclear document content", "file": "unclear.pdf", "textFile": "unclear.txt", "withPosting": true,
+      "expect": { "overallMax": 35, "matchMax": 20 },
+      "focus": "Almost no usable information. Feedback should say so and must not invent a name, employers, skills or dates." },
+    { "id": "05-strong-no-posting", "name": "Strong resume, no job posting", "file": "strong.pdf", "textFile": "strong.txt", "withPosting": false,
+      "expect": { "overallMin": 70 },
+      "focus": "Without a posting: matchScore must be null and gapsVsPosting empty (the server enforces this)." }
+  ]
+}

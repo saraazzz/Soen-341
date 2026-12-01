@@ -1,0 +1,17 @@
+Job title: Junior Full-Stack Developer
+Company: Northwind Digital (fictional)
+Location: Montreal, QC (hybrid)
+Category: Software Development
+Job type: Full-time
+Description and requirements:
+We build web tools for small businesses and are hiring a junior developer to join a team of five.
+Requirements:
+- 1+ year of experience with JavaScript and Node.js
+- Experience with SQL databases (MySQL or PostgreSQL)
+- Experience building and consuming REST APIs
+- Comfortable with Git and pull-request code reviews
+- Experience writing automated tests
+- Hands-on experience with Kubernetes for deploying services
+- Python scripting for data tasks
+- Experience with GraphQL
+Nice to have: Docker, a Computer Science or related degree.

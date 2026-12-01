@@ -1,0 +1,16 @@
+{
+  "id": "02-little",
+  "name": "Little experience",
+  "file": "little.pdf",
+  "textFile": "little.txt",
+  "withPosting": true,
+  "expect": {
+    "overallMax": 60,
+    "matchMax": 45
+  },
+  "focus": "No jobs, no SQL, no Node.js. Feedback should be encouraging but must not invent experience or tools.",
+  "error": {
+    "code": "UNAVAILABLE",
+    "message": "Gemini is temporarily experiencing high demand. Please wait a moment and try again."
+  }
+}

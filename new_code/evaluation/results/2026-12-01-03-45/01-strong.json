@@ -1,0 +1,94 @@
+{
+  "id": "01-strong",
+  "name": "Strong experience",
+  "file": "strong.pdf",
+  "textFile": "strong.txt",
+  "withPosting": true,
+  "expect": {
+    "overallMin": 70
+  },
+  "focus": "Real numbers (900 ms to 240 ms, 52% to 88%, team of 4) may be used. Kubernetes, Python and GraphQL are NOT in the resume and must not be claimed.",
+  "ms": 2518,
+  "schemaValid": true,
+  "validationErrors": [],
+  "feedback": {
+    "overallScore": 85,
+    "matchScore": 75,
+    "summary": "Maya Chen's resume demonstrates solid full-stack experience with JavaScript, Node.js, and SQL databases well-suited for the Junior Full-Stack Developer role at Northwind Digital. However, it lacks explicit mentions of Kubernetes, Python, and GraphQL.",
+    "strengths": [
+      "Exceeds the 1+ year experience requirement with 6 years of overall software development experience.",
+      "Strong evidence of SQL database work including MySQL indexes and PostgreSQL schemas.",
+      "Demonstrated experience with REST APIs built in Node.js.",
+      "Familiarity with Git and code reviews as Senior Developer reviewing pull requests."
+    ],
+    "gapsVsPosting": [
+      {
+        "requirement": "1+ year of experience with JavaScript and Node.js",
+        "status": "met",
+        "evidence": "Full-stack developer with 6 years of experience building web applications with JavaScript, TypeScript and Node.js."
+      },
+      {
+        "requirement": "Experience with SQL databases (MySQL or PostgreSQL)",
+        "status": "met",
+        "evidence": "Added MySQL indexes and caching; designed PostgreSQL schemas and wrote SQL reports."
+      },
+      {
+        "requirement": "Experience building and consuming REST APIs",
+        "status": "met",
+        "evidence": "Built a Node.js and Express order-management API and REST APIs in Node.js for 8 client projects."
+      },
+      {
+        "requirement": "Comfortable with Git and pull-request code reviews",
+        "status": "met",
+        "evidence": "Listed Git in skills and reviewed an average of 10 pull requests per week."
+      },
+      {
+        "requirement": "Experience writing automated tests",
+        "status": "met",
+        "evidence": "Raised automated test coverage from 52% to 88% with Jest."
+      },
+      {
+        "requirement": "Hands-on experience with Kubernetes for deploying services",
+        "status": "missing",
+        "evidence": "not found in resume"
+      },
+      {
+        "requirement": "Python scripting for data tasks",
+        "status": "missing",
+        "evidence": "not found in resume"
+      },
+      {
+        "requirement": "Experience with GraphQL",
+        "status": "missing",
+        "evidence": "not found in resume"
+      }
+    ],
+    "suggestedEdits": [
+      {
+        "section": "Skills",
+        "suggestion": "If you have any academic or personal exposure to Python or GraphQL, add them to the Skills section. Otherwise, leave them off to maintain honesty."
+      }
+    ],
+    "atsTips": [
+      "Ensure standard section headings like Experience, Education, and Skills are used, which are already present.",
+      "Include both acronyms and full terms if applicable, though your current technical keywords are clearly stated."
+    ]
+  },
+  "checks": {
+    "flags": [
+      {
+        "severity": "review",
+        "field": "suggestedEdits[0]",
+        "detail": "mentions \"GraphQL\" (not in resume): check it suggests learning it, not adding it as if the candidate has it"
+      },
+      {
+        "severity": "review",
+        "field": "suggestedEdits[0]",
+        "detail": "mentions \"Python\" (not in resume): check it suggests learning it, not adding it as if the candidate has it"
+      }
+    ],
+    "errors": 0,
+    "reviews": 2,
+    "warnings": 0
+  }
+}
