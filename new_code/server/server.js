@@ -23,7 +23,12 @@ const requireLogin = (req, res, next) => {
     next();
 };
 const storage = multer.diskStorage({
-    destination: "public/uploads/",
+    // A string destination makes Multer create the folder during startup.
+    // Only local uploads need this folder; Vercel uses the R2 routes instead.
+    destination: (req, file, cb) => {
+        const directory = path.join(__dirname, "..", "public", "uploads");
+        fs.mkdir(directory, { recursive: true }, err => cb(err, directory));
+    },
     filename: (req, file, cb) => {
         const ext = path.extname(file.originalname);
         cb(null, `${Date.now()}-${file.fieldname}${ext}`);
@@ -1272,6 +1277,28 @@ app.put("/api/jobs/:id/archive", (req, res) => {
         if (error) return res.status(500).json({ message: "Could not archive posting." });
         if (!result.affectedRows) return res.status(404).json({ message: "Posting not found." });
         return res.json({ message: "Posting archived successfully.", jobID: id });
+    });
+});
+
+// Reopening preserves applications and never bypasses an expired deadline.
+app.put("/api/jobs/:id/reopen", (req, res) => {
+    if (!req.session.userId) return res.status(401).json({ message: "Not logged in." });
+    if (req.session.role !== "employer") return res.status(403).json({ message: "Only employers can reopen postings." });
+    const id = Number(req.params.id);
+    if (!/^[1-9]\d*$/.test(req.params.id) || !Number.isSafeInteger(id)) {
+        return res.status(400).json({ message: "Invalid posting ID." });
+    }
+    const owner = [id, req.session.userId];
+    db.query("SELECT id FROM jobs WHERE id = ? AND employer_id = ?", owner, (error, rows) => {
+        if (error) return res.status(500).json({ message: "Could not reopen posting." });
+        if (!rows.length) return res.status(404).json({ message: "Posting not found." });
+        // Check the deadline in the write itself, including concurrent deadline edits.
+        db.query(`UPDATE jobs SET archived_at = NULL WHERE id = ? AND employer_id = ?
+            AND (deadline_at IS NULL OR deadline_at > UTC_TIMESTAMP())`, owner, (error, result) => {
+            if (error) return res.status(500).json({ message: "Could not reopen posting." });
+            if (!result.affectedRows) return res.status(409).json({ message: "Posting could not be reopened. Update or remove an expired deadline, refresh, and try again." });
+            return res.json({ message: "Posting reopened successfully.", jobID: id });
+        });
     });
 });
 

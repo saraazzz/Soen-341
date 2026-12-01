@@ -135,3 +135,48 @@ test("application details are validated before querying job availability", async
     expect(response.body.message).toMatch(/firstName/);
     expect(db.query).not.toHaveBeenCalled();
 });
+
+// Reopen uses the same session owner and keeps the deadline check in the write.
+test("logged-out users cannot reopen", async () => {
+    expect((await request(app).put("/api/jobs/7/reopen")).status).toBe(401);
+    expect(db.query).not.toHaveBeenCalled();
+});
+test("seekers cannot reopen", async () => {
+    const agent = await login("job_seeker"); db.query.mockClear();
+    expect((await agent.put("/api/jobs/7/reopen")).status).toBe(403);
+    expect(db.query).not.toHaveBeenCalled();
+});
+test("another recruiter's posting cannot be reopened", async () => {
+    const agent = await login(); db.query.mockClear();
+    db.query.mockImplementationOnce((sql, params, cb) => {
+        expect(params).toEqual([7, 42]);
+        cb(null, []);
+    });
+    expect((await agent.put("/api/jobs/7/reopen")).status).toBe(404);
+    expect(db.query).toHaveBeenCalledTimes(1);
+});
+test("invalid reopen IDs never reach the database", async () => {
+    const agent = await login(); db.query.mockClear();
+    expect((await agent.put("/api/jobs/7abc/reopen")).status).toBe(400);
+    expect(db.query).not.toHaveBeenCalled();
+});
+test.each([1, 0])("owner reopen reports guarded update outcome %s", async affectedRows => {
+    const agent = await login();
+    db.query.mockImplementationOnce((sql, params, cb) => cb(null, [{ id: 7 }]));
+    db.query.mockImplementationOnce((sql, params, cb) => {
+        expect(sql).toContain("SET archived_at = NULL");
+        expect(sql).toContain("WHERE id = ? AND employer_id = ?");
+        expect(sql).toContain("deadline_at IS NULL OR deadline_at > UTC_TIMESTAMP()");
+        expect(params).toEqual([7, 42]);
+        cb(null, { affectedRows });
+    });
+    const response = await agent.put("/api/jobs/7/reopen").send({ employer_id: 99 });
+    expect(response.status).toBe(affectedRows ? 200 : 409);
+    if (!affectedRows) expect(response.body.message).toMatch(/deadline/);
+});
+test("reopen database failure does not claim success", async () => {
+    const agent = await login();
+    db.query.mockImplementationOnce((sql, params, cb) => cb(null, [{ id: 7 }]));
+    db.query.mockImplementationOnce((sql, params, cb) => cb(new Error("offline")));
+    expect((await agent.put("/api/jobs/7/reopen")).status).toBe(500);
+});
