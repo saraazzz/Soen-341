@@ -1,188 +1,136 @@
-const hamburger = document.getElementById('hamburger');
+const byId = (id) => document.getElementById(id);
+const profileMessage = byId('profile-message');
+const companyLogo = byId('company-logo');
+const avatarFile = byId('file-path');
+const avatarMenu = byId('avatar-menu');
 
-if (hamburger) {
-
-
-hamburger.addEventListener('click', () => {
-
-    const isCollapsed = document.body.classList.toggle('nav-collapsed');
-
-    hamburger.setAttribute('aria-expanded', String(!isCollapsed));
-
-});
-
-
+function showProfileMessage(text, type = '') {
+    profileMessage.textContent = text;
+    profileMessage.hidden = !text;
+    profileMessage.className = 'profile-message' + (type ? ' is-' + type : '');
 }
 
-const profilePic = document.querySelector('.profile-picture img');
-
-const userFile = document.getElementById('file-path');
-
-if (profilePic && userFile) {
-    userFile.addEventListener('change', function () {
-        if (this.files && this.files[0]) {
-            profilePic.src = URL.createObjectURL(this.files[0]);
-        }
-    });
+function displayValue(value, fallback = 'Not provided') {
+    return typeof value === 'string' && value.trim() ? value.trim() : fallback;
 }
 
-// Load the logged-in user's profile
-async function loadProfile() {
-
-
-try {
-
-    const response = await fetch('/api/profile');
-
+function checkEmployerAccess(response) {
     if (response.status === 401) {
-    window.location.href = 'login.html';
-    return;
+        window.location.href = 'login.html';
+        throw new Error('Your session has expired.');
     }
-
-if (!response.ok) {
-    throw new Error('Could not load profile.');
 }
 
-    const profile = await response.json();
-    
-    if (profile.role !== 'employer') {
-    window.location.href = 'Profile.html';
-    return;
-}
-
-    // Display company name
-    document.getElementById('profile-company').textContent =
-    profile.company_name;
-
-    document.getElementById('profile-contact').textContent =
-    profile.contact_name || 'No contact name provided';
-
-    // Display email
-    document.getElementById('profile-email').textContent =
-        profile.email;
-
-    // Display phone
-    document.getElementById('profile-phone').textContent =
-        profile.phone || 'Not provided';
-
-    // Display location
-    document.getElementById('profile-location').textContent =
-        profile.location || 'Not provided';
-
-    // Display About Me
-    document.getElementById('profile-about').textContent =
-        profile.about || 'No information provided.';
-
-    // Display profile picture
-    if (profile.profile_picture) {
-        profilePic.src = profile.profile_picture;
-    }
-
-} catch (error) {
-
-    console.error('Profile loading error:', error);
-
-}
-
-}
-
-loadProfile();
-
-const logoutLink = document.getElementById('logout-link');
-
-if (logoutLink) {
-
-    logoutLink.addEventListener('click', async (event) => {
-
-        event.preventDefault();
-
-        try {
-
-            const response = await fetch('/api/logout', {
-                method: 'POST'
-            });
-
-            const data = await response.json();
-
-            if (response.ok) {
-
-                alert('You have been logged out.');
-
-                window.location.href = 'login.html';
-
-            } else {
-
-                alert(data.message);
-
-            }
-
-        } catch (error) {
-
-            console.error('Logout error:', error);
-
-            alert('Could not connect to the server.');
-
+async function loadCompanyProfile() {
+    showProfileMessage('Loading your company profile...');
+    try {
+        const response = await fetch('/api/profile');
+        checkEmployerAccess(response);
+        if (!response.ok) throw new Error('Could not load your company profile.');
+        const profile = await response.json();
+        if (profile.role !== 'employer') {
+            window.location.href = 'Profile.html';
+            return;
         }
 
-    });
-
+        const company = displayValue(profile.company_name, 'Company name not provided');
+        const contact = displayValue(profile.contact_name, 'Contact person not provided');
+        const location = displayValue(profile.location);
+        byId('profile-company').textContent = company;
+        byId('profile-contact').textContent = contact;
+        byId('profile-location').textContent = location;
+        byId('detail-company').textContent = company;
+        byId('detail-contact').textContent = contact;
+        byId('detail-location').textContent = location;
+        byId('profile-email').textContent = displayValue(profile.email, 'Email not provided');
+        byId('profile-phone').textContent = displayValue(profile.phone);
+        byId('profile-about').textContent = displayValue(profile.about, 'No company description has been added yet.');
+        companyLogo.src = profile.profile_picture || 'images/default.png';
+        companyLogo.onerror = () => {
+            companyLogo.onerror = null;
+            companyLogo.src = 'images/default.png';
+        };
+        showProfileMessage('');
+    } catch (error) {
+        console.error('Company profile loading error:', error);
+        showProfileMessage('Could not load your company profile. Please refresh to try again.', 'error');
+    }
 }
-const cameraBtn = document.getElementById('camera-btn');
-const avatarMenu = document.getElementById('avatar-menu');
-const uploadPhotoBtn = document.getElementById('upload-photo-btn');
-const deleteAvatarBtn = document.getElementById('delete-avatar-btn');
 
-// Toggle menu
-cameraBtn?.addEventListener('click', (e) => {
-    e.stopPropagation();
+byId('camera-btn').addEventListener('click', (event) => {
+    event.stopPropagation();
     avatarMenu.hidden = !avatarMenu.hidden;
+    byId('camera-btn').setAttribute('aria-expanded', String(!avatarMenu.hidden));
 });
 
-// Close menu when clicking outside
-document.addEventListener('click', () => {
-    if (avatarMenu) avatarMenu.hidden = true;
+document.addEventListener('click', (event) => {
+    if (!avatarMenu.contains(event.target) && !event.target.closest('#camera-btn')) {
+        avatarMenu.hidden = true;
+        byId('camera-btn').setAttribute('aria-expanded', 'false');
+    }
 });
 
-// "Upload Photo" triggers file chooser
-uploadPhotoBtn?.addEventListener('click', () => {
-    userFile.click();
+byId('upload-photo-btn').addEventListener('click', () => {
     avatarMenu.hidden = true;
+    byId('camera-btn').setAttribute('aria-expanded', 'false');
+    avatarFile.click();
 });
 
-// "Remove Photo" calls DELETE API
-deleteAvatarBtn?.addEventListener('click', async () => {
+byId('delete-avatar-btn').addEventListener('click', async () => {
     avatarMenu.hidden = true;
-    if (!confirm('Remove profile picture?')) return;
+    byId('camera-btn').setAttribute('aria-expanded', 'false');
+    if (!window.confirm('Remove the company logo?')) return;
 
-    const res = await fetch('/api/profile/avatar', { method: 'DELETE' });
-    const data = await res.json();
-    if (res.ok) profilePic.src = data.profile_picture;
+    try {
+        const response = await fetch('/api/profile/avatar', { method: 'DELETE' });
+        checkEmployerAccess(response);
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.message || 'Could not remove the company logo.');
+        companyLogo.src = data.profile_picture || 'images/default.png';
+        showProfileMessage('Company logo removed.', 'success');
+    } catch (error) {
+        console.error('Company logo removal error:', error);
+        showProfileMessage(error.message || 'Could not remove the company logo. Please try again.', 'error');
+    }
 });
 
-// Save selected picture to server
-if (userFile) {
-    userFile.addEventListener('change', async function () {
-        if (!this.files[0]) return;
+avatarFile.addEventListener('change', async () => {
+    const file = avatarFile.files?.[0];
+    if (!file) return;
+    const extension = file.name.split('.').pop().toLowerCase();
+    if (!['png', 'jpg', 'jpeg', 'webp'].includes(extension)) {
+        showProfileMessage('Choose a PNG, JPG or WebP image.', 'error');
+        avatarFile.value = '';
+        return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+        showProfileMessage('The image must be 5 MB or smaller.', 'error');
+        avatarFile.value = '';
+        return;
+    }
 
-        const formData = new FormData();
-        formData.append('avatar', this.files[0]);
+    const previousImage = companyLogo.src;
+    const previewUrl = URL.createObjectURL(file);
+    companyLogo.src = previewUrl;
+    showProfileMessage('Uploading your company logo...');
+    const formData = new FormData();
+    formData.append('avatar', file);
 
-        try {
-            const response = await fetch('/api/profile/avatar', {
-                method: 'POST',
-                body: formData
-            });
+    try {
+        const response = await fetch('/api/profile/avatar', { method: 'POST', body: formData });
+        checkEmployerAccess(response);
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.message || 'Could not upload the company logo.');
+        companyLogo.src = data.profile_picture;
+        showProfileMessage('Company logo updated successfully.', 'success');
+    } catch (error) {
+        console.error('Company logo upload error:', error);
+        companyLogo.src = previousImage;
+        showProfileMessage(error.message || 'Could not upload the company logo. Please try again.', 'error');
+    } finally {
+        URL.revokeObjectURL(previewUrl);
+        avatarFile.value = '';
+    }
+});
 
-            const data = await response.json();
-            if (response.ok) {
-                alert('Profile picture updated successfully!');
-                profilePic.src = data.profile_picture;
-            } else {
-                alert(data.message || 'Failed to upload picture.');
-            }
-        } catch (error) {
-            console.error('Upload error:', error);
-            alert('Could not upload image.');
-        }
-    });
-}
+loadCompanyProfile();

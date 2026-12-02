@@ -3,50 +3,225 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CareerConnect</title>
+    <meta name="theme-color" content="#fafafe">
+    <meta name="description" content="Discover career opportunities, connect with employers, and manage your applications with CareerConnect.">
+    <title>CareerConnect | Find your next opportunity</title>
     <link rel="icon" type="image/png" href="images/tab-logo.png">
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="applications.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="landing.css">
 </head>
-<body>
-    <header class="site-header">
-        <a class="brand-link" href="jobs.html" aria-label="Go to jobs">
-            <img class="header-logo" src="images/careerconnect-logo.png" alt="CareerConnect">
-        </a>
-        <nav class="site-nav" aria-label="Account">
-            <a id="account-link" href="login.html">Log In</a>
-            <a id="register-link" href="register.html">Create an Account</a>
-        </nav>
+<body class="landing-page">
+    <header class="public-header">
+        <div class="header-inner">
+            <a class="landing-brand" href="index.html" aria-label="CareerConnect home">
+                <img src="images/careerconnect-logo.png" alt="CareerConnect">
+            </a>
+
+            <button id="mobile-nav-toggle" class="mobile-nav-toggle" type="button"
+                    aria-label="Open navigation" aria-expanded="false" aria-controls="public-nav">
+                <i class="bi bi-list" aria-hidden="true"></i>
+            </button>
+
+            <nav id="public-nav" class="public-nav" aria-label="Main navigation">
+                <a class="public-nav-link active" href="index.html" aria-current="page">Home</a>
+                <a class="public-nav-link" href="#job-search">Browse Jobs</a>
+                <a class="public-nav-link" href="#how-it-works">About CareerConnect</a>
+                <div class="nav-actions">
+                    <a id="account-link" class="login-link" href="login.html">Log In</a>
+                    <a id="register-link" class="signup-link" href="register.html">Sign Up</a>
+                </div>
+            </nav>
+        </div>
     </header>
 
-  
-<main class="job-board">
+    <main>
+        <section class="landing-hero" aria-labelledby="hero-heading">
+            <div class="hero-inner">
+                <div class="hero-copy">
+                    <p class="hero-eyebrow"><span aria-hidden="true"></span> YOUR NEXT OPPORTUNITY STARTS HERE</p>
+                    <h1 id="hero-heading">Find the right opportunity.<br><span>Build your next chapter.</span></h1>
+                    <p class="hero-description">Discover opportunities, connect with employers, and take the next step in your career with CareerConnect.</p>
+                    <div class="hero-actions">
+                        <a class="button button-primary" href="#job-search">Explore Jobs <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+                        <a class="button button-outline" href="register.html"><i class="bi bi-person-plus" aria-hidden="true"></i> Create an Account</a>
+                    </div>
+                    <div class="hero-note">
+                        <span class="hero-note-icon"><i class="bi bi-compass" aria-hidden="true"></i></span>
+                        <span>One place to explore, apply, and move forward.</span>
+                    </div>
+                </div>
 
-    <!-- Welcome section displayed to all visitors -->
-    <section class="home-hero">
+                <div class="hero-visual" aria-hidden="true">
+                    <div class="visual-orbit orbit-outer"></div>
+                    <div class="visual-orbit orbit-inner"></div>
+                    <div class="visual-spark spark-one"></div>
+                    <div class="visual-spark spark-two"></div>
+                    <div class="visual-spark spark-three"></div>
+                    <div class="opportunity-preview">
+                        <div class="preview-topline">
+                            <span class="preview-logo"><i class="bi bi-stars"></i></span>
+                            <span class="preview-tag">YOUR NEXT STEP</span>
+                            <i class="bi bi-three-dots preview-menu"></i>
+                        </div>
+                        <div class="preview-lines">
+                            <span class="preview-line preview-line-title"></span>
+                            <span class="preview-line preview-line-short"></span>
+                            <span class="preview-line preview-line-wide"></span>
+                        </div>
+                        <div class="preview-tags"><span></span><span></span><span></span></div>
+                        <div class="preview-footer"><span></span><span></span></div>
+                    </div>
+                    <div class="floating-note note-discover">
+                        <span class="note-icon note-lavender"><i class="bi bi-search"></i></span>
+                        <span><strong>Discover</strong><small>Explore what's possible</small></span>
+                    </div>
+                    <div class="floating-note note-progress">
+                        <span class="note-icon note-mint"><i class="bi bi-check2"></i></span>
+                        <span><strong>Keep moving</strong><small>Track your progress</small></span>
+                    </div>
+                    <div class="visual-wash wash-one"></div>
+                    <div class="visual-wash wash-two"></div>
+                </div>
+            </div>
+            <a class="hero-scroll" href="#job-search" aria-label="Scroll to job search"><i class="bi bi-chevron-down" aria-hidden="true"></i></a>
+        </section>
 
-        <!-- Main heading of the homepage -->
-        <h1>Your career starts here.</h1>
+        <section id="job-search" class="job-search-section" aria-labelledby="job-search-heading">
+            <div class="content-width">
+                <div class="section-intro search-intro">
+                    <div>
+                        <p class="section-eyebrow">A GOOD PLACE TO BEGIN</p>
+                        <h2 id="job-search-heading">Find opportunities that fit your future.</h2>
+                        <p>Search real openings shared by employers on CareerConnect.</p>
+                    </div>
+                </div>
 
-        <!-- Short description of CareerConnect -->
-        <p class="intro">
-            Connect with employers, discover opportunities,
-            and take the next step in your career.
-        </p>
+                <form id="search-form" class="landing-search" role="search">
+                    <label class="search-input-wrap" for="search-input">
+                        <i class="bi bi-search" aria-hidden="true"></i>
+                        <span class="visually-hidden">Job title, company, or location</span>
+                        <input id="search-input" type="search" placeholder="Job title, company, or location" autocomplete="off">
+                    </label>
+                    <button class="button button-primary search-button" type="submit">Search Jobs <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+                </form>
 
-    </section>
+                <div class="jobs-results-heading">
+                    <div>
+                        <h3 id="results-title">Explore open opportunities</h3>
+                        <p id="results-count" aria-live="polite"></p>
+                    </div>
+                    <span class="jobs-browse-note">Open opportunities from employers</span>
+                </div>
+                <div id="jobs-list" class="landing-jobs-grid" aria-live="polite" aria-busy="true"></div>
+                <div class="more-jobs-wrap">
+                    <button id="load-more-jobs" class="button button-outline" type="button" hidden>Show more opportunities <i class="bi bi-arrow-down" aria-hidden="true"></i></button>
+                </div>
+                <div id="jobs-state" class="jobs-state" role="status" hidden>
+                    <span class="jobs-state-icon"><i id="jobs-state-icon" class="bi bi-search" aria-hidden="true"></i></span>
+                    <p id="jobs-message"></p>
+                    <button id="retry-jobs" class="text-link retry-link" type="button" hidden>Try again <i class="bi bi-arrow-clockwise" aria-hidden="true"></i></button>
+                </div>
+            </div>
+        </section>
 
-    <!-- Heading for the existing job search section -->
-    <h2>Explore Job Opportunities</h2>
+        <section id="how-it-works" class="how-section" aria-labelledby="how-heading">
+            <div class="content-width">
+                <div class="section-intro centered-intro">
+                    <p class="section-eyebrow">CAREERCONNECT, MADE SIMPLE</p>
+                    <h2 id="how-heading">Your next opportunity, made simpler.</h2>
+                    <p>From your first profile detail to your next application, keep your search moving.</p>
+                </div>
+                <div class="steps-grid">
+                    <article class="step-card">
+                        <span class="step-number">01</span>
+                        <span class="step-icon step-icon-lavender"><i class="bi bi-person-vcard" aria-hidden="true"></i></span>
+                        <h3>Create your profile</h3>
+                        <p>Set up your account and showcase your experience, skills, and career interests.</p>
+                        <a href="register.html" aria-label="Create your CareerConnect profile">Get started <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+                    </article>
+                    <article class="step-card">
+                        <span class="step-number">02</span>
+                        <span class="step-icon step-icon-blue"><i class="bi bi-compass" aria-hidden="true"></i></span>
+                        <h3>Discover opportunities</h3>
+                        <p>Explore open positions and find opportunities that match what matters to you.</p>
+                        <a href="#job-search" aria-label="Explore open opportunities">Explore jobs <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+                    </article>
+                    <article class="step-card">
+                        <span class="step-number">03</span>
+                        <span class="step-icon step-icon-mint"><i class="bi bi-send-check" aria-hidden="true"></i></span>
+                        <h3>Connect and apply</h3>
+                        <p>Apply for roles and follow your application progress from your account.</p>
+                        <a href="register.html" aria-label="Join CareerConnect and start applying">Start applying <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+                    </article>
+                </div>
+            </div>
+        </section>
 
-        <form id="search-form" class="search-form">
-            <label class="visually-hidden" for="search-input">Search jobs</label>
-            <input id="search-input" type="search" placeholder="Search by title, company, or location">
-            <button type="submit">Search</button>
-        </form>
-        <div id="jobs-list" class="job-list"></div>
-        <p id="jobs-message" class="board-message" hidden></p>
+        <section class="audience-section" aria-labelledby="audience-heading">
+            <div class="content-width">
+                <div class="section-intro centered-intro">
+                    <p class="section-eyebrow">A PLACE FOR EVERY NEXT STEP</p>
+                    <h2 id="audience-heading">Good things happen when people connect.</h2>
+                </div>
+                <div class="audience-grid">
+                    <article class="audience-card seeker-card">
+                        <div class="audience-card-top">
+                            <span class="audience-icon"><i class="bi bi-person-workspace" aria-hidden="true"></i></span>
+                            <span class="audience-label">FOR JOB SEEKERS</span>
+                        </div>
+                        <h3>Find a role that moves you forward.</h3>
+                        <p>Explore opportunities, showcase your skills, and manage your applications in one place.</p>
+                        <a class="button button-primary" href="#job-search">Find Jobs <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+                        <div class="audience-decoration seeker-decoration" aria-hidden="true"><i class="bi bi-stars"></i></div>
+                    </article>
+                    <article class="audience-card recruiter-card">
+                        <div class="audience-card-top">
+                            <span class="audience-icon"><i class="bi bi-buildings" aria-hidden="true"></i></span>
+                            <span class="audience-label">FOR RECRUITERS</span>
+                        </div>
+                        <h3>Meet the people behind great possibilities.</h3>
+                        <p>Create job postings, discover candidates, and manage applications for your team.</p>
+                        <a class="button button-outline" href="register.html">Find Talent <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+                        <div class="audience-decoration recruiter-decoration" aria-hidden="true"><i class="bi bi-people"></i></div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="final-cta" aria-labelledby="final-cta-heading">
+            <div class="cta-orb cta-orb-one" aria-hidden="true"></div>
+            <div class="cta-orb cta-orb-two" aria-hidden="true"></div>
+            <div class="final-cta-content">
+                <p class="cta-eyebrow">YOUR NEXT CHAPTER IS YOURS TO MAKE</p>
+                <h2 id="final-cta-heading">Your next chapter starts with one step.</h2>
+                <p>Explore new opportunities or connect with the right talent through CareerConnect.</p>
+                <div class="cta-actions">
+                    <a class="button cta-light-button" href="#job-search">Explore Jobs <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+                    <a class="button cta-outline-button" href="register.html">Join CareerConnect</a>
+                </div>
+            </div>
+        </section>
     </main>
+
+    <footer class="public-footer">
+        <div class="footer-inner">
+            <a class="landing-brand footer-brand" href="index.html" aria-label="CareerConnect home">
+                <img src="images/careerconnect-logo.png" alt="CareerConnect">
+            </a>
+            <p>Connecting people with what comes next.</p>
+            <nav class="footer-links" aria-label="Footer navigation">
+                <a href="index.html">Home</a>
+                <a href="#job-search">Browse Jobs</a>
+                <a href="login.html">Log In</a>
+                <a href="register.html">Sign Up</a>
+                <a href="#how-it-works">About CareerConnect</a>
+            </nav>
+            <small>&copy; <span id="copyright-year"></span> CareerConnect. All rights reserved.</small>
+        </div>
+    </footer>
 
     <script src="applications-common.js"></script>
     <script src="index.js"></script>

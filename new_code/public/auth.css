@@ -47,7 +47,6 @@
 }
 
 .signup-brand {
-    position: relative;
     align-self: flex-start;
     width: min(260px, 100%);
 }
@@ -56,17 +55,6 @@
     display: block;
     width: 100%;
     height: auto;
-    clip-path: inset(0 78% 0 0);
-}
-
-.signup-brand::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    mask: url("images/careerconnect-logo.png") center / 100% 100% no-repeat;
-    /* The color stops follow the icon and word boundaries in the source image. */
-    background: linear-gradient(to right, transparent 22%, #fff 22% 50%, #e5d8ff 50%);
 }
 
 .auth-form-panel {
@@ -597,12 +585,7 @@
     }
 
     .auth-registration .auth-art,
-    .auth-registration .auth-aurora-copy,
-    .auth-registration .signup-brand::after {
+    .auth-registration .auth-aurora-copy {
         display: none;
-    }
-
-    .auth-registration .signup-brand img {
-        clip-path: none;
     }
 }

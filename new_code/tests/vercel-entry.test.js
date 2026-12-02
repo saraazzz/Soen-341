@@ -57,6 +57,9 @@ test("frontend files resolve when Vercel starts outside new_code", async () => {
             expect(response.status).toBe(200);
             expect(response.text).not.toContain('Cannot GET');
         }
+        const homepage = await request(app).get("/");
+        expect(homepage.text).toContain("<title>CareerConnect | Find your next opportunity</title>");
+        expect(homepage.text).toContain("YOUR NEXT OPPORTUNITY STARTS HERE");
         expect((await request(app).get('/uploads/private%2epdf')).status).toBe(403);
     } finally {
         process.chdir(originalDirectory);

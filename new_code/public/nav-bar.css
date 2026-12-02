@@ -170,7 +170,6 @@ body.seeker-shell:not(.seeker-dashboard) {
   display: block;
   /* Offset the extra transparent space on the right of the logo image. */
   transform: translateX(8%);
-  filter: saturate(0.65) brightness(2.4);
 }
 
 .seeker-sidebar .sidebar-nav {
@@ -223,6 +222,75 @@ body.seeker-shell:not(.seeker-dashboard) {
   color: #ffffff;
   font-weight: 600;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+body.recruiter-shell {
+  background: #fafafe;
+  background-image: none;
+  color: #1a1330;
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+}
+
+body.seeker-shell.recruiter-shell:not(.seeker-dashboard) {
+  margin: 0;
+  padding: 60px 0 0 244px;
+  min-height: 100vh;
+}
+
+body.recruiter-shell .seeker-sidebar {
+  width: 244px;
+  background: #18112b;
+}
+
+body.recruiter-shell .top-header.seeker-topbar {
+  position: fixed;
+  left: 244px;
+  right: 0;
+  height: 60px;
+  background: rgba(250, 250, 254, 0.94);
+  border-bottom: 1px solid #ebe8f5;
+  box-shadow: none;
+  backdrop-filter: blur(10px);
+}
+
+body.recruiter-shell .seeker-breadcrumb {
+  color: #6f6886;
+}
+
+body.recruiter-shell .seeker-breadcrumb strong {
+  color: #1a1330;
+}
+
+body.recruiter-shell .seeker-hamburger-btn {
+  border-color: #ebe8f5;
+  background: #ffffff;
+  color: #1a1330;
+}
+
+body.recruiter-shell .seeker-header-avatar {
+  background: #f3effe;
+  color: #6d28d9;
+}
+
+body.recruiter-shell .notification-bell-btn {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid #ebe8f5;
+  background: #fff;
+  color: #3c3456;
+  font-size: 1rem;
+}
+
+body.recruiter-shell .notification-bell-btn:hover {
+  background: #f3effe;
+  color: #6d28d9;
+  transform: none;
+}
+
+body.recruiter-shell .notification-bell-btn:focus-visible {
+  outline: 2px solid #8b5cf6;
+  outline-offset: 2px;
 }
 
 .seeker-sidebar .sidebar-footer {
@@ -369,6 +437,19 @@ body.seeker-shell:not(.seeker-dashboard) {
     top: 60px;
     width: 260px;
     box-shadow: 12px 0 32px rgba(15, 10, 32, 0.38);
+  }
+
+  body.recruiter-shell .seeker-sidebar {
+    top: 0;
+    width: 260px;
+  }
+
+  body.seeker-shell.recruiter-shell:not(.seeker-dashboard) {
+    padding-left: 0;
+  }
+
+  body.recruiter-shell .top-header.seeker-topbar {
+    left: 0;
   }
 
   body.seeker-dashboard .seeker-sidebar {

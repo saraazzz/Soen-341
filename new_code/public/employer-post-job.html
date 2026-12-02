@@ -1,58 +1,112 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Post a Job</title>
-        <link rel="icon" type="image/png" href="images/tab-logo.png">
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-        <link rel="stylesheet" href="nav-bar.css">
-        <script src="nav-bar.js" defer></script>
-        <link rel="stylesheet" href="profile.css">
-        <link rel="stylesheet" href="applications.css">
-    </head>
-    <body class="nav-collapsed">
-        <div id="navbar-container"></div>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create an Opportunity | CareerConnect</title>
+    <link rel="icon" type="image/png" href="images/tab-logo.png">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="nav-bar.css">
+    <script src="nav-bar.js" defer></script>
+    <link rel="stylesheet" href="employer-post-job.css">
+</head>
+<body class="nav-collapsed recruiter-page recruiter-post-page">
+    <div id="navbar-container"></div>
+    <main class="recruiter-page-main">
+        <header class="recruiter-page-intro">
+            <h1 id="post-page-heading">Create an opportunity.</h1>
+            <p>Find the right talent to help your company grow.</p>
+        </header>
 
-        <section>
-            <span class="header">
-                <p><b>Post a Job</b></p>
-            </span>
-            <p>Publish an open role. It will appear on the main jobs page.</p>
-            <form id="post-job-form" class="apply-form page-width">
-                <label for="title">Job title</label>
-                <input id="title" name="title" type="text" maxlength="255" required>
-                <label for="company">Company</label>
-                <input id="company" name="company" type="text" maxlength="255" required>
-                <label for="location">Location</label>
-                <input id="location" name="location" type="text" maxlength="255" required>
-                <label for="category">Category</label>
-                <input id="category" name="category" type="text" maxlength="100" required>
-                <label for="job-type">Job type</label>
-                <select id="job-type" name="jobType" required>
-                    <option value="">Select a type</option>
-                    <option>Full-time</option>
-                    <option>Part-time</option>
-                    <option>Contract</option>
-                    <option>Internship</option>
-                </select>
-                <!-- Optional date: an empty value explicitly means no deadline. -->
-                <label for="application-deadline">Application deadline (optional)</label>
-                <input id="application-deadline" name="application_deadline" type="date" aria-describedby="deadline-help">
-                <p id="deadline-help">Leave blank for no deadline. Applications close at 11:59 p.m. Toronto time on the selected date.</p>
-                <label for="description">Description</label>
-                <textarea id="description" name="description" maxlength="5000" required></textarea>
-                <!-- Announce save results to screen readers as well as displaying them. -->
-                <p id="post-message" class="save-message" role="status" hidden></p>
-                <button type="submit" class="apply-button">Publish job</button>
-                <!-- Cancel returns the shared form to creating a new posting. -->
-                <button id="cancel-edit" type="button" hidden>Cancel editing</button>
-            </form>
-            <div id="my-jobs" class="page-width job-list"></div>
+        <section class="post-hero" aria-label="Recruiter message">
+            <div>
+                <p class="post-hero-eyebrow">YOUR NEXT GREAT HIRE</p>
+                <h2>It starts with a great job posting.</h2>
+            </div>
+            <i class="bi bi-stars" aria-hidden="true"></i>
         </section>
 
-        <script src="applications-common.js"></script>
-        <script src="posting-deadlines.js"></script>
-        <script src="employer-post-job.js"></script>
-    </body>
+        <section class="post-form-card" aria-labelledby="post-form-heading">
+            <div class="post-form-card-heading">
+                <div>
+                    <p class="post-section-eyebrow">OPPORTUNITY DETAILS</p>
+                    <h2 id="post-form-heading">Job information</h2>
+                </div>
+                <p id="editing-indicator" class="editing-indicator" hidden><i class="bi bi-pencil-square" aria-hidden="true"></i> Editing existing posting</p>
+            </div>
+            <form id="post-job-form" class="post-job-form" novalidate>
+                <fieldset class="post-form-fieldset">
+                    <legend>Basic Information</legend>
+                    <div class="post-fields-grid">
+                        <div class="post-field">
+                            <label for="title">Job title</label>
+                            <input id="title" name="title" type="text" maxlength="255" placeholder="e.g. Product Designer" required>
+                        </div>
+                        <div class="post-field">
+                            <label for="company">Company</label>
+                            <input id="company" name="company" type="text" maxlength="255" placeholder="Your company name" required>
+                        </div>
+                        <div class="post-field">
+                            <label for="location">Location</label>
+                            <input id="location" name="location" type="text" maxlength="255" placeholder="City, Province or Remote" required>
+                        </div>
+                        <div class="post-field">
+                            <label for="category">Category</label>
+                            <input id="category" name="category" type="text" maxlength="100" placeholder="e.g. Design" required>
+                        </div>
+                        <div class="post-field">
+                            <label for="job-type">Job type</label>
+                            <select id="job-type" name="jobType" required>
+                                <option value="">Select a type</option>
+                                <option>Full-time</option>
+                                <option>Part-time</option>
+                                <option>Contract</option>
+                                <option>Internship</option>
+                            </select>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <fieldset class="post-form-fieldset post-description-section">
+                    <legend>Job Description</legend>
+                    <div class="post-field">
+                        <label for="description">Describe the role and your ideal candidate</label>
+                        <textarea id="description" name="description" rows="7" maxlength="5000" placeholder="Share the responsibilities, qualifications and what makes this opportunity special..." required></textarea>
+                    </div>
+                </fieldset>
+
+                <fieldset class="post-form-fieldset post-deadline-section">
+                    <legend>Application Deadline</legend>
+                    <div class="post-field post-deadline-field">
+                        <label for="application-deadline">Deadline <span>(optional)</span></label>
+                        <input id="application-deadline" name="application_deadline" type="date" aria-describedby="deadline-help">
+                        <p id="deadline-help">Leave this blank if there is no deadline. Applications close at 11:59 p.m. Toronto time on the selected date.</p>
+                    </div>
+                </fieldset>
+
+                <p id="post-message" class="save-message" role="status" aria-live="polite" hidden></p>
+                <div class="post-form-actions">
+                    <a id="cancel-post" class="button-secondary" href="Employer_Dashboard.html">Cancel</a>
+                    <button id="cancel-edit" class="button-secondary" type="button" hidden>Cancel editing</button>
+                    <button type="submit" class="button-primary"><i class="bi bi-send" aria-hidden="true"></i> <span>Publish Job</span></button>
+                </div>
+            </form>
+        </section>
+
+        <section class="postings-section" aria-labelledby="postings-heading">
+            <div class="postings-section-heading">
+                <div>
+                    <p class="post-section-eyebrow">YOUR WORKSPACE</p>
+                    <h2 id="postings-heading">Your Job Postings</h2>
+                    <p>Manage your open and archived opportunities.</p>
+                </div>
+                <span class="postings-section-icon" aria-hidden="true"><i class="bi bi-briefcase"></i></span>
+            </div>
+            <div id="my-jobs" class="job-list" aria-live="polite"></div>
+        </section>
+    </main>
+    <script src="applications-common.js"></script>
+    <script src="posting-deadlines.js"></script>
+    <script src="employer-post-job.js"></script>
+</body>
 </html>

@@ -29,6 +29,18 @@ body {
   margin: 0 auto;
 }
 
+.edit-brand {
+  display: inline-flex;
+  align-items: center;
+  margin-bottom: 22px;
+  line-height: 0;
+}
+
+.edit-brand img {
+  width: auto;
+  height: 36px;
+}
+
 .card-header {
   display: flex;
   justify-content: space-between;

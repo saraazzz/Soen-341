@@ -14,6 +14,12 @@ function showMessage(elementId, message, isError = false) {
     const element = document.getElementById(elementId);
     element.textContent = message;
     element.className = `message ${isError ? "error" : "success"}`;
+    element.hidden = !message;
+}
+
+function setBusy(button, busy, pendingLabel, originalLabel) {
+    button.disabled = busy;
+    button.querySelector("span").textContent = busy ? pendingLabel : originalLabel;
 }
 
 //send a request to the backend and return the response data or throw an error.
@@ -48,8 +54,15 @@ async function loadSettingsPage() {
         }
 
         const profile = await response.json();
+        document.getElementById("current-email").textContent =
+            profile.email || "No email address available";
+        document.getElementById("account-role").textContent =
+            profile.role === "employer"
+                ? "Recruiter account"
+                : profile.role === "job_seeker" ? "Job seeker account" : "CareerConnect account";
+
         const links = document.getElementById("nav-links");
-        if (links?.dataset.navbarManaged) return;
+        if (links?.dataset.navbarManaged || !links) return;
 
         const jobSeekerLinks = [
             ["Profile", "Profile.html", "person"],
@@ -115,8 +128,7 @@ async function loadSettingsPage() {
             }
         });
     } catch (error) {
-        pageMessage.textContent = error.message;
-        pageMessage.className = "message error";
+        showMessage("page-message", error.message, true);
     }
 }
 
@@ -126,22 +138,24 @@ document.getElementById("email-form").addEventListener("submit", async (event) =
 
     const form = event.currentTarget;
     const button = form.querySelector("button");
+    const newEmail = document.getElementById("new-email").value.trim();
 
-    button.disabled = true;
+    setBusy(button, true, "Updating...", "Update Email");
 
     try {
         const data = await sendRequest("/api/settings/email", "POST", {
-            email: document.getElementById("new-email").value.trim(),
+            email: newEmail,
             currentPassword:
                 document.getElementById("email-current-password").value
         });
 
         showMessage("email-message", data.message);
         form.reset();
+        document.getElementById("current-email").textContent = newEmail;
     } catch (error) {
         showMessage("email-message", error.message, true);
     } finally {
-        button.disabled = false;
+        setBusy(button, false, "Updating...", "Update Email");
     }
 });
 
@@ -159,7 +173,7 @@ document.getElementById("password-form").addEventListener("submit", async (event
         return;
     }
 
-    button.disabled = true;
+    setBusy(button, true, "Updating...", "Update Password");
 
     try {
         const data = await sendRequest("/api/settings/password", "POST", {
@@ -177,7 +191,7 @@ document.getElementById("password-form").addEventListener("submit", async (event
     } catch (error) {
         showMessage("password-message", error.message, true);
     } finally {
-        button.disabled = false;
+        setBusy(button, false, "Updating...", "Update Password");
     }
 });
 
@@ -203,7 +217,7 @@ document.getElementById("delete-form").addEventListener("submit", async (event) 
 
     const form = event.currentTarget;
     const button = form.querySelector("button");
-    button.disabled = true;
+    setBusy(button, true, "Deleting...", "Delete My Account");
 
     try {
         const data = await sendRequest("/api/settings/account", "DELETE", {
@@ -219,7 +233,7 @@ document.getElementById("delete-form").addEventListener("submit", async (event) 
         }, 1500);
     } catch (error) {
         showMessage("delete-message", error.message, true);
-        button.disabled = false;
+        setBusy(button, false, "Deleting...", "Delete My Account");
     }
 });
 

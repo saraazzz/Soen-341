@@ -12,136 +12,74 @@
         <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300&display=swap" rel="stylesheet">
         <link rel="stylesheet" href="nav-bar.css">
         <script src="nav-bar.js" defer></script>
-        <link rel="stylesheet" href="profile.css">
-        <!-- Stage 1: Load dashboard-only styling after the existing shared styles. -->
         <link rel="stylesheet" href="Employer_Dashboard.css">
     </head>
-    <body class="nav-collapsed recruiter-dashboard">
+    <body class="recruiter-dashboard">
         <div id="navbar-container"></div>
 
-<!-- Stage 1: Status areas and retry controls let users recover from failed requests. -->
 <main class="dashboard-main">
-<p id="dashboard-message" role="status" hidden></p>
-<button id="retry-profile" type="button" hidden>Retry account check</button>
-<!-- Main introduction for the recruiter dashboard -->
-<section class="dashboard-intro">
+    <p id="dashboard-message" role="status" hidden></p>
+    <button id="retry-profile" type="button" hidden>Retry account check</button>
 
-    <!-- Main heading of the dashboard -->
-    <h1>Recruiter Dashboard</h1>
+    <section class="dashboard-intro">
+        <h1>Welcome back, recruiter.</h1>
+        <p>Manage your opportunities and find the right people for your team.</p>
+    </section>
 
-    <!-- Brief explanation of the dashboard's purpose -->
-    <p>
-        Manage your job postings and review applications
-        all in one place.
-    </p>
+    <section class="recruiter-hero">
+        <div>
+            <span>THE NEXT GREAT HIRE</span>
+            <h2>Your team starts here.</h2>
+            <p>Turn your open roles into the next opportunity.</p>
+            <a href="employer-post-job.html">Post a job <i class="bi bi-arrow-right"></i></a>
+        </div>
+        <div class="hero-art" aria-hidden="true"><span></span><span></span><span></span></div>
+    </section>
 
-</section>
+    <section class="dashboard-overview" aria-label="Recruitment overview">
+        <div class="metric-card">
+            <h3>Jobs posted</h3>
+            <p id="total-jobs" aria-live="polite">Loading...</p>
+            <i class="bi bi-briefcase metric-icon"></i>
+        </div>
+        <div class="metric-card">
+            <h3>Applications received</h3>
+            <p id="total-applications" aria-live="polite">Loading...</p>
+            <i class="bi bi-people metric-icon"></i>
+        </div>
+        <div class="metric-card metric-active">
+            <h3>Active jobs</h3>
+            <p id="active-jobs">Loading...</p>
+            <i class="bi bi-lightning-charge metric-icon"></i>
+        </div>
+        <div class="metric-card metric-archived">
+            <h3>Archived jobs</h3>
+            <p id="archived-jobs">Loading...</p>
+            <i class="bi bi-archive metric-icon"></i>
+        </div>
+    </section>
 
-<!-- Overview of the recruiter's activity -->
-<section class="dashboard-overview">
-
-    <h2>Recruitment Overview</h2>
-
-    <!-- Number of jobs posted by this employer -->
-    <div>
-        <h3>Jobs Posted</h3>
-        <p id="total-jobs" aria-live="polite">Loading...</p>
-            <!-- Total includes every posting; these counts explain its current availability. -->
-            <p><span id="active-jobs">Loading...</span> active · <span id="archived-jobs">Loading...</span> archived</p>
-    </div>
-
-    <!-- Number of applications received -->
-    <div>
-        <h3>Applications Received</h3>
-        <p id="total-applications" aria-live="polite">Loading...</p>
-    </div>
-
-</section>
-
-        <!-- JavaScript displays up to five newest jobs; the counter includes all returned jobs. -->
+    <div class="dashboard-content-grid">
         <section class="dashboard-activity" aria-labelledby="recent-jobs-heading">
-            <h2 id="recent-jobs-heading">Recent Jobs</h2>
+            <div class="section-heading">
+                <div><h2 id="recent-jobs-heading">Recent jobs</h2><p>Latest opportunities</p></div>
+                <a href="employer-post-job.html">View all</a>
+            </div>
             <p id="jobs-message" role="status">Loading jobs...</p>
             <button id="retry-jobs" type="button" hidden>Retry jobs</button>
             <div id="recent-jobs" class="dashboard-list"></div>
-            <a href="employer-post-job.html">View all your jobs</a>
         </section>
-        <!-- Applications load independently, so a database error does not hide working jobs. -->
+
         <section class="dashboard-activity" aria-labelledby="recent-applications-heading">
-            <h2 id="recent-applications-heading">Recent Applications</h2>
+            <div class="section-heading">
+                <div><h2 id="recent-applications-heading">Recent applications</h2><p>Latest candidates</p></div>
+                <a href="employer-applicants.html">View all</a>
+            </div>
             <p id="applications-message" role="status">Loading applications...</p>
             <button id="retry-applications" type="button" hidden>Retry applications</button>
             <div id="recent-applications" class="dashboard-list"></div>
-            <a href="employer-applicants.html">View all applicants</a>
         </section>
-        <section class="dashboard-posting">
-            <span class="header">
-                <p><b>Post a New Job Opportunity</b></p>
-                <div id="message-container" role="status" hidden></div> <!--for Javascript to display messages to the user. -->
-            </span>
-            
-    <form id="create-job-form">
-<!-- Enable posting only after JavaScript verifies the employer account. -->
-<fieldset id="job-fields" disabled>
-
-  <!-- Job Title -->
-  <div>
-    <label for="jobTitle">Job Title:</label>
-    <input type="text" id="jobTitle" name="jobTitle" placeholder="Software Engineer" required>
-  </div>
-
-  <!-- Company Name -->
-  <div>
-    <label for="companyName">Company Name:</label>
-    <input type="text" id="companyName" name="companyName" placeholder="Your Company" required>
-  </div>
-<!-- Location -->
-  <div>
-    <label for="location">Location:</label>
-    <input type="text" id="location" name="location" placeholder="City, State" required>
-  </div>
-<!-- Category -->
-  <div>
-    <label for="category">Category:</label>
-<select name="category" id="category" required>
-  <option value="">--Please choose a category--</option>
-  <option value="Technology">Technology</option>
-  <option value="Marketing">Marketing</option>
-  <option value="Healthcare">Healthcare</option>
-  <option value="Finance">Finance</option>
-</select>
-   
-  </div>
-
-  <!-- Job Type -->
-  <div>
-    <label for="jobType">Job Type:</label>
-<select name="jobType" id="jobType" required>
-  <option value="">--Please choose a job type--</option>
-  <option value="Full-time">Full-Time</option>
-  <option value="Part-time">Part-Time</option>
-  <option value="Contract">Contract</option>
-  <option value="Internship">Internship</option>
-</select>
-   
-  </div>
-
-  <!-- Description -->
-  <div>
-    <label for="description">Description:</label>
-    <textarea id="description" name="description" rows="4" cols="50" placeholder="Type here..."required></textarea>
-  </div>
-<!-- An optional deadline uses the same Toronto cutoff as the full posting page. -->
-<div>
-  <label for="application-deadline">Application deadline (optional):</label>
-  <input id="application-deadline" name="application_deadline" type="date" aria-describedby="deadline-help">
-  <p id="deadline-help">Leave blank for no deadline. Applications close at 11:59 p.m. Toronto time on the selected date.</p>
-</div>
-<!-- Submit button -->
-  <button type="submit">Submit Form</button>
-</fieldset>
-        </form>
-        </section>
+    </div>
    
 </main>
         <script src="posting-deadlines.js"></script>
