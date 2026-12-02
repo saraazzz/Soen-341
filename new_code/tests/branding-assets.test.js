@@ -31,3 +31,20 @@ test("all pages use the shared CareerConnect logo directly or through shared nav
         });
     });
 });
+
+test("all pages use the shared transparent favicon asset", () => {
+    const faviconPath = path.join(publicDir, "images", "tab-logo.png");
+    const favicon = fs.readFileSync(faviconPath);
+    expect(favicon.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+    expect(favicon.readUInt32BE(16)).toBe(64);
+    expect(favicon.readUInt32BE(20)).toBe(64);
+    expect(favicon[25]).toBe(6);
+
+    const htmlFiles = findHtmlFiles(publicDir);
+    htmlFiles.forEach(filePath => {
+        const html = fs.readFileSync(filePath, "utf8");
+        const icons = [...html.matchAll(/<link\b(?=[^>]*\brel=["']icon["'])[^>]*\bhref=["']([^"']+)["'][^>]*>/gi)];
+        expect(icons).toHaveLength(1);
+        expect(path.resolve(path.dirname(filePath), icons[0][1])).toBe(faviconPath);
+    });
+});
