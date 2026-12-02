@@ -438,8 +438,14 @@
     width: min(100%, 600px, 50svh);
 }
 
+.auth-registration :is(.auth-aurora h2, .auth-content h1) {
+    font-family: inherit;
+}
+
 .auth-registration .auth-aurora h2 {
     font-size: clamp(1.9rem, min(3.65vw, 6.5svh), 3.9rem);
+    font-weight: 800;
+    line-height: 1.07;
 }
 
 .auth-registration .auth-content {
@@ -455,6 +461,8 @@
 
 .auth-registration .auth-content h1 {
     font-size: clamp(2rem, min(3.5vw, 6.5svh), 3.5rem);
+    line-height: 1.1;
+    letter-spacing: -0.035em;
 }
 
 .signup-progress .signup-step-complete .signup-step-number {

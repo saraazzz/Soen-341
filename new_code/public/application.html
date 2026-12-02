@@ -1,29 +1,83 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Application details</title>
-        <link rel="icon" type="image/png" href="images/tab-logo.png">
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-        <link rel="stylesheet" href="nav-bar.css">
-        <script src="nav-bar.js" defer></script>
-        <link rel="stylesheet" href="profile.css">
-        <link rel="stylesheet" href="applications.css">
-    </head>
-    <body class="nav-collapsed">
-        <div id="navbar-container"></div>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Application details | CareerConnect</title>
+    <link rel="icon" type="image/png" href="images/tab-logo.png">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="nav-bar.css">
+    <link rel="stylesheet" href="applications.css">
+    <link rel="stylesheet" href="jobs-filter.css">
+    <link rel="stylesheet" href="job-details.css">
+    <link rel="stylesheet" href="application-details.css">
+    <script src="nav-bar.js" defer></script>
+</head>
+<body class="nav-collapsed jobs-page application-details-page">
+    <div id="navbar-container"></div>
 
-        <section>
-            <span class="header">
-                <p><b>Application details</b></p>
-            </span>
-            <p class="page-width"><a class="back-link" href="my-applications.html">Back to my applications</a></p>
-            <p id="application-message" class="page-message page-width" role="status">Loading application...</p>
-            <article id="application-detail" class="application-card page-width" hidden></article>
-        </section>
+    <main class="jobs-workspace">
+        <header class="jobs-intro">
+            <a class="job-details-back" href="my-applications.html"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back to my applications</a>
+            <h1>Application details</h1>
+        </header>
 
-        <script src="applications-common.js"></script>
-        <script src="application.js"></script>
-    </body>
+        <p id="application-message" class="job-details-message" role="status">Loading application...</p>
+        <article id="application-detail" class="job-details-card" aria-labelledby="application-job-title" hidden>
+            <header class="application-details-identity">
+                <span class="jobs-initial" id="application-company-initial" aria-hidden="true"></span>
+                <div>
+                    <h2 id="application-job-title"></h2>
+                    <p id="application-company"></p>
+                </div>
+            </header>
+
+            <div class="application-details-groups">
+                <section aria-labelledby="application-job-heading">
+                    <h3 id="application-job-heading">Job information</h3>
+                    <dl>
+                        <div id="application-recruiter-row" hidden><dt>Recruiter</dt><dd id="application-recruiter"></dd></div>
+                        <div><dt>Location</dt><dd id="application-location"></dd></div>
+                        <div><dt>Employment type</dt><dd id="application-type"></dd></div>
+                    </dl>
+                </section>
+                <section aria-labelledby="application-status-heading">
+                    <h3 id="application-status-heading">Application information</h3>
+                    <dl>
+                        <div><dt>Status</dt><dd id="application-status"></dd></div>
+                        <div><dt>Submitted</dt><dd id="application-submitted"></dd></div>
+                        <div id="application-updated-row" hidden><dt>Last updated</dt><dd id="application-updated"></dd></div>
+                    </dl>
+                </section>
+            </div>
+
+            <section id="application-note-section" class="application-details-text" aria-labelledby="application-note-heading" hidden>
+                <h3 id="application-note-heading">Note to the employer</h3>
+                <p id="application-note"></p>
+            </section>
+            <section id="application-description-section" class="application-details-text" aria-labelledby="application-description-heading" hidden>
+                <h3 id="application-description-heading">Job description</h3>
+                <p id="application-description"></p>
+            </section>
+
+            <section class="application-details-document" aria-labelledby="application-resume-heading">
+                <i class="bi bi-file-earmark-text" aria-hidden="true"></i>
+                <div>
+                    <h3 id="application-resume-heading">Submitted résumé</h3>
+                    <p id="application-resume-name">No resume was submitted with this application.</p>
+                </div>
+                <a id="application-resume-download" class="jobs-secondary" hidden>
+                    <i class="bi bi-download" aria-hidden="true"></i> Download résumé
+                </a>
+            </section>
+
+            <footer id="application-details-actions" class="application-details-actions" hidden>
+                <a id="application-job-link" class="jobs-primary">View job posting <span aria-hidden="true">→</span></a>
+            </footer>
+        </article>
+    </main>
+
+    <script src="applications-common.js"></script>
+    <script src="application.js"></script>
+</body>
 </html>

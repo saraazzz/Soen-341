@@ -1,0 +1,110 @@
+.application-details-page .application-details-identity {
+    display: flex;
+    align-items: center;
+    gap: var(--jobs-space-md);
+    padding-bottom: var(--jobs-section-gap);
+    overflow-wrap: anywhere;
+}
+
+.application-details-page .application-details-identity .jobs-initial {
+    flex: none;
+    width: 46px;
+    height: 46px;
+    background: var(--jobs-lavender);
+    font-size: 1.2rem;
+}
+
+.application-details-page .application-details-identity h2 {
+    margin-bottom: var(--jobs-space-xs);
+    font-size: clamp(1.25rem, 2vw, 1.55rem);
+}
+
+.application-details-page .application-details-identity p,
+.application-details-page .application-details-document p {
+    color: var(--jobs-muted);
+    font-size: 0.9rem;
+}
+
+.application-details-page .application-details-groups {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--jobs-section-gap);
+    padding-block: var(--jobs-section-gap);
+    border-top: 1px solid var(--jobs-border);
+    overflow-wrap: anywhere;
+}
+
+.application-details-page #application-detail h3 {
+    font-size: 1rem;
+}
+
+.application-details-page .application-details-groups dl {
+    display: grid;
+    gap: var(--jobs-space-sm);
+    margin-top: var(--jobs-space-md);
+}
+
+.application-details-page .application-details-groups dl > div:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 7.5rem) minmax(0, 1fr);
+    align-items: baseline;
+    gap: var(--jobs-space-sm);
+    font-size: 0.875rem;
+}
+
+.application-details-page .application-details-groups dt {
+    color: var(--jobs-muted);
+}
+
+.application-details-page .application-details-groups dd {
+    font-weight: 600;
+}
+
+.application-details-page .application-details-text {
+    padding-block: var(--jobs-section-gap);
+    border-top: 1px solid var(--jobs-border);
+}
+
+.application-details-page .application-details-text p {
+    margin-top: var(--jobs-space-sm);
+    font-size: 0.95rem;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.application-details-page .application-details-document {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--jobs-space-md);
+    padding: 12px 14px;
+    border: 1px solid var(--jobs-border);
+    border-radius: 12px;
+    background: var(--jobs-lavender);
+}
+
+.application-details-page .application-details-document > div {
+    flex: 1 1 180px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.application-details-page .application-details-document > i {
+    color: var(--jobs-purple);
+    font-size: 1.2rem;
+}
+
+.application-details-page .application-details-document p {
+    margin-top: var(--jobs-space-xs);
+}
+
+.application-details-page .application-details-actions {
+    margin-top: var(--jobs-section-gap);
+}
+
+@media (max-width: 720px) {
+    .application-details-page .application-details-groups {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

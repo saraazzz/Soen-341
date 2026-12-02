@@ -7,72 +7,56 @@ function showApplicationMessage(text) {
     pageMessage.textContent = text;
 }
 
-function addLine(label, value) {
-    const line = document.createElement("p");
-    line.className = "application-meta";
-    line.textContent = label + ": " + value;
-    detail.append(line);
-}
-
 function renderApplication(application) {
-    detail.hidden = false;
-    detail.replaceChildren();
-    const heading = document.createElement("h2");
-    heading.textContent = application.title || "Job title unavailable";
-    detail.append(heading);
-    addLine("Company", application.company_name || "Company not listed");
-    if (application.recruiter_name) {
-        addLine("Recruiter", application.recruiter_name);
-    }
-    addLine("Location", application.location || "Location not listed");
-    addLine("Type", application.job_type || "Job type not listed");
-    addLine("Submitted", formatDate(application.applied_at) || "Date unavailable");
-    if (application.updated_at) {
-        addLine("Last updated", formatDate(application.updated_at) || "Date unavailable");
+    const company = application.company_name || "Company not listed";
+    const fields = {
+        "application-job-title": application.title || "Job title unavailable",
+        "application-company": company,
+        "application-company-initial": Array.from(String(company).trim())[0]?.toUpperCase() || "?",
+        "application-recruiter": application.recruiter_name || "",
+        "application-location": application.location || "Location not listed",
+        "application-type": application.job_type || "Job type not listed",
+        "application-submitted": formatDate(application.applied_at) || "Date unavailable",
+        "application-updated": formatDate(application.updated_at) || "Date unavailable",
+        "application-note": application.cover_note || "",
+        "application-description": application.description || "",
+        "application-resume-name": application.has_submitted_resume
+            ? application.submitted_resume_original_name || "Submitted resume"
+            : "No resume was submitted with this application."
+    };
+    for (const [id, value] of Object.entries(fields)) {
+        document.getElementById(id).textContent = value;
     }
 
-    const status = document.createElement("p");
+    const optionalRows = {
+        "application-recruiter-row": application.recruiter_name,
+        "application-updated-row": application.updated_at,
+        "application-note-section": application.cover_note,
+        "application-description-section": application.description
+    };
+    for (const [id, value] of Object.entries(optionalRows)) {
+        document.getElementById(id).hidden = !value;
+    }
+
+    const status = document.getElementById("application-status");
     if (APPLICATION_STATUSES.includes(application.status)) {
-        status.innerHTML = "Status: " + statusBadge(application.status);
+        status.innerHTML = statusBadge(application.status);
     } else {
-        status.textContent = "Status: " + (application.status || "Unavailable");
-    }
-    detail.append(status);
-
-    if (application.cover_note) {
-        const note = document.createElement("p");
-        note.className = "cover-note";
-        note.textContent = application.cover_note;
-        detail.append(note);
+        status.textContent = application.status || "Unavailable";
     }
 
-    if (application.description) {
-        const description = document.createElement("p");
-        description.className = "job-description";
-        description.textContent = application.description;
-        detail.append(description);
-    }
-
-    const resume = document.createElement("p");
+    const resumeLink = document.getElementById("application-resume-download");
+    resumeLink.hidden = !application.has_submitted_resume;
     if (application.has_submitted_resume) {
-        const link = document.createElement("a");
-        link.href = "/api/applications/" + encodeURIComponent(application.id) + "/resume";
-        link.textContent = "Download " + (application.submitted_resume_original_name || "submitted resume");
-        resume.append(link);
-    } else {
-        resume.className = "application-meta";
-        resume.textContent = "No resume was submitted with this application.";
+        resumeLink.href = "/api/applications/" + encodeURIComponent(application.id) + "/resume";
     }
-    detail.append(resume);
 
+    document.getElementById("application-details-actions").hidden = !application.job_id;
     if (application.job_id) {
-        const jobLink = document.createElement("p");
-        const anchor = document.createElement("a");
-        anchor.href = "job.html?id=" + encodeURIComponent(application.job_id);
-        anchor.textContent = "View job posting";
-        jobLink.append(anchor);
-        detail.append(jobLink);
+        document.getElementById("application-job-link").href = "job.html?id=" + encodeURIComponent(application.job_id);
     }
+
+    detail.hidden = false;
 }
 
 async function loadApplication() {

@@ -196,9 +196,6 @@ function renderSkillTags() {
     currentSkills.forEach((skillName, index) => {
         const tag = document.createElement("span");
         tag.classList.add("skill-tag");
-        tag.style.display = "inline-flex";
-        tag.style.alignItems = "center";
-        tag.style.gap = "6px";
 
         const text = document.createElement("span");
         text.textContent = skillName;
@@ -208,7 +205,6 @@ function renderSkillTags() {
         removeBtn.type = "button";
         removeBtn.textContent = "×";
         removeBtn.setAttribute("aria-label", `Remove ${skillName}`);
-        removeBtn.style.cssText = "background:none;border:none;color:inherit;cursor:pointer;font-size:15px;line-height:1;padding:0;";
         removeBtn.addEventListener("click", () => {
             currentSkills.splice(index, 1);
             renderSkillTags();
@@ -245,7 +241,6 @@ if (addSkillButton && customSkillInput) {
 }
 
 document.querySelectorAll(".skill-suggestion-chip").forEach((chip) => {
-    chip.style.cssText = "background:#f5f3ff;color:#7222ac;border:1px solid #d8b4fe;border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:600;cursor:pointer;";
     chip.addEventListener("click", () => addSkill(chip.dataset.skill));
 });
 

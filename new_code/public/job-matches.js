@@ -1,10 +1,13 @@
 const matchForm = document.getElementById("match-form");
-const profileNote = document.getElementById("profile-note");
 const skillList = document.getElementById("skill-list");
+const skillHeading = document.getElementById("skill-heading");
+const skillDetail = document.getElementById("skill-detail");
 const recommendButton = document.getElementById("recommend-btn");
+const recommendLabel = document.getElementById("recommend-label");
 const matchMessage = document.getElementById("match-message");
 const matchMessageText = document.getElementById("match-message-text");
 const profileNoteText = document.getElementById("profile-note-text");
+const profileNoteDetail = document.getElementById("profile-note-detail");
 const retryMatches = document.getElementById("retry-matches");
 const matchResults = document.getElementById("match-results");
 
@@ -15,9 +18,10 @@ const preferredLocationInput = document.getElementById("preferred-location");
 const preferredCategoryInput = document.getElementById("preferred-category");
 const preferencesNoteInput = document.getElementById("preferences-note");
 
-function setStatus(message) {
+function setStatus(message, state = "info") {
     const text = message || "";
     matchMessageText.textContent = text;
+    matchMessage.dataset.state = state;
     matchMessage.hidden = text.length === 0;
 }
 
@@ -34,12 +38,9 @@ function formPayload() {
 
 function renderSkills(skills) {
     skillList.replaceChildren();
-    if (!skills.length) {
-        const empty = document.createElement("p");
-        empty.textContent = "No skills saved yet. Add them on your profile so matches can use them.";
-        skillList.append(empty);
-        return;
-    }
+    skillHeading.textContent = skills.length ? "Saved skills" : "No skills saved yet";
+    skillDetail.hidden = Boolean(skills.length);
+    skillDetail.textContent = skills.length ? "" : "Add them on your profile so matches can use them.";
     skills.forEach((skill) => {
         const tag = document.createElement("span");
         tag.className = "match-skill";
@@ -53,7 +54,7 @@ function renderMatches(data) {
     matchResults.setAttribute("aria-busy", "false");
     const matches = Array.isArray(data.matches) ? data.matches : [];
 
-    if (data.summary) setStatus(data.summary);
+    setStatus(matches.length ? "" : data.summary);
     if (matches.length === 0) {
         const empty = document.createElement("p");
         empty.className = "match-callout";
@@ -75,8 +76,23 @@ function renderMatches(data) {
         return;
     }
 
+    const resultsHeading = document.createElement("h2");
+    resultsHeading.className = "match-results-heading";
+    resultsHeading.append(presentationIcon("bi-stars"), "Your personalized matches");
+
+    const insights = document.createElement("section");
+    insights.className = "match-insights";
+    const insightsHeading = document.createElement("h3");
+    insightsHeading.append(presentationIcon("bi-stars"), "AI insights");
+    insights.append(insightsHeading);
+    if (data.summary) {
+        const summary = document.createElement("p");
+        summary.textContent = data.summary;
+        insights.append(summary);
+    }
+
     const basis = document.createElement("p");
-    basis.className = "match-callout";
+    basis.className = "match-insights-resume";
     const basisIcon = document.createElement("i");
     basisIcon.className = data.usedResume ? "bi bi-file-earmark-text" : "bi bi-file-earmark";
     basisIcon.setAttribute("aria-hidden", "true");
@@ -85,68 +101,124 @@ function renderMatches(data) {
         ? "A saved resume was included with your profile."
         : "No resume was included. These matches use your profile only.";
     basis.append(basisIcon, basisText);
-    matchResults.append(basis);
+    insights.append(basis);
+    matchResults.append(resultsHeading, insights);
 
+    const stack = document.createElement("div");
+    stack.className = "match-results-stack";
     matches.forEach((match) => {
         const card = document.createElement("article");
-        card.className = "match-card";
+        card.className = "jobs-card match-card";
 
-        const score = document.createElement("p");
-        score.className = "match-score";
-        score.textContent = `${match.matchScore}% match`;
+        const header = document.createElement("header");
+        header.className = "jobs-card-main jobs-pastel-0 match-card-header";
+        const company = match.company || "Company";
+        const initial = document.createElement("span");
+        initial.className = "jobs-initial";
+        initial.setAttribute("aria-hidden", "true");
+        initial.textContent = Array.from(String(company).trim())[0]?.toUpperCase() || "?";
 
-        const title = document.createElement("h2");
+        const identity = document.createElement("div");
+        identity.className = "match-card-identity";
+        const title = document.createElement("h3");
         title.textContent = match.title || "Job";
-
-        const meta = document.createElement("p");
+        const companyName = document.createElement("p");
+        companyName.textContent = company;
+        const meta = document.createElement("div");
         meta.className = "match-meta";
-        meta.textContent = [match.company || "Company", match.location || "Location not listed", match.jobType || "Job type not listed"]
-            .filter(Boolean)
-            .join(" · ");
+        const location = document.createElement("span");
+        location.append(presentationIcon("bi-geo-alt"), match.location || "Location not listed");
+        const jobType = document.createElement("span");
+        jobType.className = "match-employment-type";
+        jobType.textContent = match.jobType || "Job type not listed";
+        meta.append(location, jobType);
+        identity.append(title, companyName, meta);
+        header.append(initial, identity);
 
-        card.append(score, title, meta);
-
-        if (match.excerpt) {
-            const excerpt = document.createElement("p");
-            excerpt.textContent = match.excerpt;
-            card.append(excerpt);
+        if (Number.isFinite(match.matchScore)) {
+            const score = document.createElement("div");
+            score.className = "match-score-ring";
+            score.style.setProperty("--match-score", `${match.matchScore}%`);
+            const value = document.createElement("strong");
+            value.textContent = `${match.matchScore}%`;
+            const label = document.createElement("span");
+            label.textContent = "match";
+            score.append(value, " ", label);
+            header.append(score);
         }
 
-        const reasonHeading = document.createElement("h3");
-        reasonHeading.textContent = "Why this matches";
-        const reason = document.createElement("p");
-        reason.textContent = match.reason || "";
-        card.append(reasonHeading, reason);
+        const body = document.createElement("div");
+        body.className = "match-card-body";
+        card.append(header, body);
 
-        appendList(card, "Evidence from your profile", match.evidence);
-        appendList(card, "Gaps", match.gaps);
+        if (match.excerpt) {
+            body.append(analysisSection("About the opportunity", match.excerpt));
+        }
+
+        body.append(analysisSection("Why this matches", match.reason || ""));
+        const panels = document.createElement("div");
+        panels.className = "match-analysis-panels";
+        appendList(panels, "Evidence from your profile", match.evidence, "match-evidence", "bi-clipboard-check");
+        appendList(panels, "Gaps", match.gaps, "match-gaps", "bi-list-check");
+        body.append(panels);
 
         if (match.href && match.jobId) {
             const link = document.createElement("a");
             link.href = match.href;
+            link.className = "jobs-primary match-view-job";
             link.textContent = "View job";
-            card.append(link);
+            const arrow = document.createElement("span");
+            arrow.setAttribute("aria-hidden", "true");
+            arrow.textContent = "→";
+            link.append(arrow);
+            const footer = document.createElement("footer");
+            footer.append(link);
+            card.append(footer);
         }
 
-        matchResults.append(card);
+        stack.append(card);
     });
+    matchResults.append(stack);
 }
 
-function appendList(card, headingText, items) {
+function presentationIcon(name) {
+    const icon = document.createElement("i");
+    icon.className = `bi ${name}`;
+    icon.setAttribute("aria-hidden", "true");
+    return icon;
+}
+
+function analysisSection(title, text) {
+    const section = document.createElement("section");
+    section.className = "match-analysis-section";
+    const heading = document.createElement("h4");
+    heading.textContent = title;
+    const paragraph = document.createElement("p");
+    paragraph.textContent = text;
+    section.append(heading, paragraph);
+    return section;
+}
+
+function appendList(container, headingText, items, className, iconName) {
     const values = Array.isArray(items) ? items.filter(Boolean) : [];
     if (values.length === 0) return;
-    const heading = document.createElement("h3");
-    heading.textContent = headingText;
+    const panel = document.createElement("section");
+    panel.className = `match-analysis-panel ${className}`;
+    const heading = document.createElement("h4");
+    heading.append(presentationIcon(iconName), headingText);
     const list = document.createElement("ul");
     values.forEach((item) => {
         const line = document.createElement("li");
         line.textContent = item;
         list.append(line);
     });
-    card.append(heading, list);
+    panel.append(heading, list);
+    container.append(panel);
 }
 
 async function loadMatchProfile() {
+    retryMatches.hidden = true;
+    profileNoteText.textContent = "Loading your profile…";
     setStatus("");
     const response = await fetch("/api/job-matching/profile");
     if (response.status === 401) {
@@ -164,12 +236,19 @@ async function loadMatchProfile() {
     preferencesNoteInput.value = data.preferencesNote || "";
     renderSkills(Array.isArray(data.skills) ? data.skills : []);
     profileNoteText.textContent = data.hasResume
-        ? "A resume is saved on your profile and will be included when it can be read."
-        : "No resume is saved. You can still get recommendations from your profile.";
+        ? "A resume is saved on your profile"
+        : "No resume is saved";
+    profileNoteDetail.textContent = data.hasResume
+        ? "It will be included when it can be read."
+        : "You can still get recommendations from your profile.";
+    profileNoteDetail.hidden = false;
+    recommendButton.disabled = false;
 }
 
 async function recommendJobs() {
+    if (recommendButton.disabled) return;
     recommendButton.disabled = true;
+    recommendLabel.textContent = "Finding matches…";
     retryMatches.hidden = true;
     matchResults.replaceChildren();
     matchResults.setAttribute("aria-busy", "true");
@@ -189,11 +268,12 @@ async function recommendJobs() {
         if (!response.ok) throw new Error(data.error || "Could not recommend jobs.");
         renderMatches(data);
     } catch (error) {
-        matchResults.setAttribute("aria-busy", "false");
-        setStatus(error.message || "Could not recommend jobs. Please try again.");
+        setStatus(error.message || "Could not recommend jobs. Please try again.", "error");
         retryMatches.hidden = false;
     } finally {
+        matchResults.setAttribute("aria-busy", "false");
         recommendButton.disabled = false;
+        recommendLabel.textContent = "Recommend jobs";
     }
 }
 
@@ -203,11 +283,17 @@ matchForm.addEventListener("submit", (event) => {
 });
 
 retryMatches.addEventListener("click", () => {
-    recommendJobs();
+    if (recommendButton.disabled) {
+        loadMatchProfile().catch(showProfileError);
+    } else {
+        recommendJobs();
+    }
 });
 
-loadMatchProfile().catch((error) => {
-    profileNoteText.textContent = error.message || "Could not load your profile.";
-    recommendButton.disabled = true;
+function showProfileError(error) {
+    profileNoteText.textContent = "Profile unavailable";
+    setStatus(error.message || "Could not load your profile.", "error");
     retryMatches.hidden = false;
-});
+}
+
+loadMatchProfile().catch(showProfileError);

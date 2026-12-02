@@ -1,41 +1,53 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>My Applications</title>
-        <link rel="icon" type="image/png" href="images/tab-logo.png">
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-        <link rel="stylesheet" href="nav-bar.css">
-        <script src="nav-bar.js" defer></script>
-        <link rel="stylesheet" href="profile.css">
-        <link rel="stylesheet" href="applications.css?v=2">
-    </head>
-    <body class="nav-collapsed">
-        <div id="navbar-container"></div>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Applications | CareerConnect</title>
+    <link rel="icon" type="image/png" href="images/tab-logo.png">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="nav-bar.css">
+    <link rel="stylesheet" href="applications.css?v=2">
+    <link rel="stylesheet" href="jobs-filter.css">
+    <link rel="stylesheet" href="job-details.css">
+    <link rel="stylesheet" href="my-applications.css">
+    <script src="nav-bar.js" defer></script>
+</head>
+<body class="nav-collapsed jobs-page my-applications-page">
+    <div id="navbar-container"></div>
 
-        <section>
-            <span class="header">
-                <p><b>My Applications</b></p>
-            </span>
-            <p>Track the status of each job you have applied to.</p>
-            <div class="applications-board page-width">
-                <!-- Stage 3B: Filter loaded records locally; retry only reloads data, never submits it. -->
-                <div class="status-row applications-toolbar">
-                    <label for="status-filter">Filter by status</label>
-                    <select id="status-filter" disabled><option value="">All statuses</option><option value="Applied">Applied</option><option value="Under Review">Under Review</option><option value="Interview">Interview</option><option value="Offered">Offered</option><option value="Rejected">Rejected</option></select>
-                    <button id="retry-applications" class="save-status" type="button" hidden>Retry loading</button>
-                </div>
-                <div id="applications-list" aria-busy="false" class="job-list"></div>
-                <div id="applications-state" class="applications-state" hidden>
-                    <i class="bi bi-inbox applications-state-icon" aria-hidden="true" hidden></i>
-                    <p id="applications-message" class="page-message" role="status" hidden></p>
-                    <a id="applications-browse" class="applications-browse" href="jobs.html" hidden>Browse open jobs</a>
-                </div>
+    <main class="jobs-workspace">
+        <header class="jobs-banner job-details-banner my-applications-banner">
+            <img class="jobs-wave" src="images/dashboard-hero-wave.svg" alt="" width="420" height="180">
+            <div>
+                <h1>My Applications</h1>
+                <p class="job-details-banner-meta">Track the status of each job you have applied to.</p>
             </div>
-        </section>
+        </header>
 
-        <script src="applications-common.js"></script>
-        <script src="my-applications.js"></script>
-    </body>
+        <div class="my-applications-toolbar">
+            <label for="status-filter">Filter by status</label>
+            <select id="status-filter" disabled>
+                <option value="">All statuses</option>
+                <option value="Applied">Applied</option>
+                <option value="Under Review">Under Review</option>
+                <option value="Interview">Interview</option>
+                <option value="Offered">Offered</option>
+                <option value="Rejected">Rejected</option>
+            </select>
+            <span id="applications-count" class="my-applications-count" role="status"></span>
+            <button id="retry-applications" class="jobs-secondary" type="button" hidden>Retry loading</button>
+        </div>
+
+        <div id="applications-list" aria-busy="false" class="my-applications-list"></div>
+        <div id="applications-state" class="applications-state" hidden>
+            <i class="bi bi-inbox applications-state-icon" aria-hidden="true" hidden></i>
+            <p id="applications-message" class="page-message" role="status" hidden></p>
+            <a id="applications-browse" class="jobs-primary" href="jobs.html" hidden>Browse open jobs</a>
+        </div>
+    </main>
+
+    <script src="applications-common.js"></script>
+    <script src="my-applications.js"></script>
+</body>
 </html>
