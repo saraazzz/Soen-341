@@ -1,0 +1,311 @@
+body.recruiter-post-page {
+    --aurora-bg: #fafafe;
+    --aurora-white: #ffffff;
+    --aurora-border: #ebe8f5;
+    --aurora-ink: #1a1330;
+    --aurora-muted: #6f6886;
+    --aurora-purple: #6d28d9;
+    --aurora-bright: #7c3aed;
+    --aurora-lavender: #f3effe;
+    margin: 0;
+    min-height: 100vh;
+    padding: 60px 0 0 244px;
+    background: var(--aurora-bg);
+    background-image: none;
+    color: var(--aurora-ink);
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+}
+
+.recruiter-post-page [hidden] { display: none !important; }
+.recruiter-post-page :focus-visible { outline: 2.5px solid #8b5cf6; outline-offset: 2px; }
+
+.recruiter-page-main {
+    width: 100%;
+    max-width: 1184px;
+    margin: 0 auto;
+    padding: 28px 36px 52px;
+}
+
+.recruiter-page-intro { margin-bottom: 22px; }
+.recruiter-breadcrumb {
+    margin: 0 0 24px;
+    color: var(--aurora-muted);
+    font-size: .82rem;
+}
+.recruiter-breadcrumb span { margin: 0 9px; color: #b7b0c9; }
+.recruiter-breadcrumb strong { color: var(--aurora-ink); font-weight: 650; }
+.recruiter-page-intro h1 {
+    margin: 0;
+    color: var(--aurora-ink);
+    font-size: clamp(1.8rem, 3vw, 2.25rem);
+    font-weight: 760;
+    letter-spacing: -.035em;
+    line-height: 1.15;
+}
+.recruiter-page-intro > p:last-child {
+    margin: 7px 0 0;
+    color: var(--aurora-muted);
+    font-size: .94rem;
+    line-height: 1.55;
+}
+
+.post-hero {
+    min-height: 126px;
+    margin-bottom: 20px;
+    padding: 24px 30px;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    overflow: hidden;
+    color: #fff;
+    background: linear-gradient(110deg, #5b21b6 0%, #6d28d9 55%, #9a72e8 100%);
+    box-shadow: 0 12px 26px rgba(109, 40, 217, .13);
+}
+.post-hero-eyebrow,
+.post-section-eyebrow {
+    margin: 0 0 8px;
+    color: #8b78af;
+    font-size: .66rem;
+    font-weight: 800;
+    letter-spacing: .15em;
+}
+.post-hero-eyebrow { color: #e7dcff; }
+.post-hero h2 { margin: 0; font-size: clamp(1.15rem, 2vw, 1.5rem); letter-spacing: -.02em; }
+.post-hero > i { margin-right: 22px; color: rgba(255,255,255,.62); font-size: 2.8rem; }
+
+.post-form-card,
+.postings-section {
+    margin-bottom: 22px;
+    padding: 26px;
+    border: 1px solid var(--aurora-border);
+    border-radius: 15px;
+    background: var(--aurora-white);
+    box-shadow: 0 8px 26px rgba(31, 19, 62, .045);
+}
+.post-form-card-heading,
+.postings-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 22px;
+}
+.post-form-card-heading h2,
+.postings-section-heading h2 { margin: 0; font-size: 1.18rem; letter-spacing: -.02em; }
+.post-form-card-heading .post-section-eyebrow,
+.postings-section-heading .post-section-eyebrow { margin-bottom: 5px; }
+.editing-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0;
+    padding: 8px 11px;
+    border-radius: 999px;
+    background: var(--aurora-lavender);
+    color: var(--aurora-purple);
+    font-size: .78rem;
+    font-weight: 650;
+}
+.post-form-fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+.post-form-fieldset + .post-form-fieldset {
+    margin-top: 24px;
+    padding-top: 22px;
+    border-top: 1px solid #f0edf6;
+}
+.post-form-fieldset legend {
+    float: left;
+    width: 100%;
+    margin-bottom: 15px;
+    color: var(--aurora-ink);
+    font-size: .96rem;
+    font-weight: 720;
+}
+.post-form-fieldset legend + * { clear: both; }
+.post-fields-grid {
+    clear: both;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 18px;
+}
+.post-field { display: grid; align-content: start; gap: 7px; min-width: 0; }
+.post-field label {
+    color: #433b5a;
+    font-size: .82rem;
+    font-weight: 650;
+}
+.post-field label span { color: #948ca7; font-weight: 450; }
+.post-field input,
+.post-field select,
+.post-field textarea {
+    width: 100%;
+    min-width: 0;
+    border: 1px solid #ded9e9;
+    border-radius: 9px;
+    padding: 11px 12px;
+    background: #fff;
+    color: var(--aurora-ink);
+    font: inherit;
+    font-size: .88rem;
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+.post-field input::placeholder,
+.post-field textarea::placeholder { color: #aaa4b8; }
+.post-field input:focus,
+.post-field select:focus,
+.post-field textarea:focus {
+    outline: none;
+    border-color: #8b5cf6;
+    box-shadow: 0 0 0 3px rgba(139, 92, 246, .14);
+}
+.post-description-section .post-field { clear: both; }
+.post-field textarea { min-height: 164px; resize: vertical; line-height: 1.55; }
+.post-deadline-field { max-width: 480px; clear: both; }
+#deadline-help { margin: 1px 0 0; color: var(--aurora-muted); font-size: .78rem; line-height: 1.5; }
+.post-form-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 24px; }
+.button-primary,
+.button-secondary {
+    min-height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 9px;
+    font: inherit;
+    font-size: .85rem;
+    font-weight: 680;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background .15s ease, border-color .15s ease, transform .15s ease;
+}
+.button-primary {
+    border: 1px solid var(--aurora-purple);
+    background: var(--aurora-purple);
+    color: #fff;
+    box-shadow: 0 5px 12px rgba(109, 40, 217, .17);
+}
+.button-primary:hover:not(:disabled) { background: #5b21b6; transform: translateY(-1px); }
+.button-secondary { border: 1px solid #ded9e9; background: #fff; color: #554b6c; }
+.button-secondary:hover:not(:disabled) { border-color: #c9b9ee; background: #faf8ff; }
+.button-primary:disabled,
+.button-secondary:disabled { opacity: .58; cursor: wait; }
+.save-message {
+    margin: 18px 0 0;
+    padding: 11px 13px;
+    border-radius: 9px;
+    background: var(--aurora-lavender);
+    color: #5423a7;
+    font-size: .84rem;
+}
+.save-message.error { background: #fff0f2; color: #b42345; }
+.save-message.success { background: #eaf8f0; color: #20734a; }
+
+.postings-section { padding: 24px; }
+.postings-section-heading { margin-bottom: 17px; }
+.postings-section-heading > div > p:last-child { margin: 6px 0 0; color: var(--aurora-muted); font-size: .84rem; }
+.postings-section-icon {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: var(--aurora-lavender);
+    color: var(--aurora-purple);
+    font-size: 1.1rem;
+}
+.job-list { display: grid; gap: 11px; }
+.employer-job-card {
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #eeeaf5;
+    border-radius: 11px;
+    background: #fff;
+    transition: box-shadow .15s ease, border-color .15s ease;
+}
+.employer-job-card:hover { border-color: #ddd0f4; box-shadow: 0 6px 17px rgba(31, 19, 62, .05); }
+.employer-job-heading,
+.employer-job-title-wrap,
+.employer-job-actions,
+.employer-job-footer { display: flex; align-items: center; }
+.employer-job-heading { justify-content: space-between; gap: 16px; }
+.employer-job-title-wrap { min-width: 0; gap: 12px; }
+.employer-job-icon {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    background: #f3effe;
+    color: #6d28d9;
+}
+.employer-job-title-wrap > div { min-width: 0; }
+.employer-job-title-wrap h3 { margin: 0; overflow-wrap: anywhere; font-size: .94rem; font-weight: 700; }
+.employer-job-meta { margin: 5px 0 0; color: var(--aurora-muted); font-size: .78rem; }
+.employer-job-meta span { margin: 0 3px; color: #b7b0c9; }
+.employer-job-actions { flex: 0 0 auto; gap: 7px; }
+.employer-job-actions button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 34px;
+    padding: 7px 10px;
+    border: 1px solid #ded9e9;
+    border-radius: 8px;
+    background: #fff;
+    color: #554b6c;
+    font: inherit;
+    font-size: .75rem;
+    font-weight: 650;
+    cursor: pointer;
+}
+.employer-job-actions .edit-posting { border-color: #d7c6f5; color: #6d28d9; }
+.employer-job-actions .edit-posting:hover { background: #f7f2ff; }
+.employer-job-actions .archive-posting { color: #a44c61; }
+.employer-job-actions .archive-posting:hover { background: #fff5f6; border-color: #f2cbd4; }
+.employer-job-actions button:disabled { opacity: .55; cursor: wait; }
+.employer-job-footer { gap: 12px; margin: 13px 0 0 52px; }
+.posting-status-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-size: .69rem;
+    font-weight: 700;
+}
+.posting-status-badge.is-active { background: #e5f7ed; color: #23734b; }
+.posting-status-badge.is-archived { background: #fff0f2; color: #b54762; }
+.employer-job-deadline { color: var(--aurora-muted); font-size: .75rem; }
+.employer-job-deadline i { margin-right: 4px; color: #8c7ba9; }
+.postings-empty { padding: 32px 16px; text-align: center; color: var(--aurora-muted); }
+.postings-empty > i { color: #8c68d7; font-size: 1.6rem; }
+.postings-empty h3 { margin: 9px 0 4px; color: var(--aurora-ink); font-size: .98rem; }
+.postings-empty p { font-size: .82rem; }
+
+@media (max-width: 900px) {
+    body.recruiter-post-page { padding-left: 0; }
+    .recruiter-page-main { padding: 24px 22px 42px; }
+}
+@media (max-width: 640px) {
+    .recruiter-page-main { padding: 20px 15px 34px; }
+    .recruiter-breadcrumb { margin-bottom: 20px; }
+    .post-hero { min-height: 112px; padding: 20px; }
+    .post-hero > i { margin-right: 2px; font-size: 2.1rem; }
+    .post-form-card,
+    .postings-section { padding: 19px 16px; border-radius: 12px; }
+    .post-form-card-heading { align-items: flex-start; flex-direction: column; margin-bottom: 18px; }
+    .post-fields-grid { grid-template-columns: 1fr; gap: 14px; }
+    .post-form-fieldset + .post-form-fieldset { margin-top: 20px; padding-top: 19px; }
+    .post-form-actions { flex-wrap: wrap; }
+    .post-form-actions > * { flex: 1; }
+    .employer-job-heading { align-items: flex-start; flex-direction: column; }
+    .employer-job-actions { flex-wrap: wrap; }
+    .employer-job-footer { margin-left: 0; flex-wrap: wrap; }
+}

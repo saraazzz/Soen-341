@@ -269,13 +269,8 @@ button:focus-visible,
     }
 
     .signup-curves,
-    .signup-brand::after,
     .signup-brand-copy {
         display: none;
-    }
-
-    .signup-brand img {
-        clip-path: none;
     }
 }
 

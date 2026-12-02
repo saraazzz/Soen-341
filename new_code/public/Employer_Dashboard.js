@@ -4,13 +4,6 @@ const byId = (id) => document.getElementById(id);
 let employerVerified = false;
 let posting = false;
 
-// Preserve the existing sidebar toggle and its accessibility state.
-const hamburger = byId('hamburger');
-hamburger?.addEventListener('click', () => {
-    const collapsed = document.body.classList.toggle('nav-collapsed');
-    hamburger.setAttribute('aria-expanded', String(!collapsed));
-});
-
 // Reuse the page status areas for loading, success, and error feedback.
 function message(id, text) {
     const element = byId(id);
@@ -23,7 +16,7 @@ function message(id, text) {
 function checkAccess(response) {
     if (response.status === 401 || response.status === 403) {
         employerVerified = false;
-        byId('job-fields').disabled = true;
+        if (byId('job-fields')) byId('job-fields').disabled = true;
         window.location.href = response.status === 401 ? 'login.html' : 'Profile.html';
         throw new Error('Your session does not allow access to this dashboard.');
     }
@@ -36,11 +29,27 @@ function dateLabel(value) {
 }
 
 // Use textContent for server-provided values so names and titles stay plain text.
-function addCard(list, heading, details, actions = null) {
+function addCard(list, heading, details, actions = null, badge = null, avatar = null) {
     const card = document.createElement('article');
+    const header = document.createElement('div');
+    header.className = 'activity-card-heading';
+    if (avatar) {
+        const avatarElement = document.createElement('span');
+        avatarElement.className = 'dashboard-applicant-avatar';
+        avatarElement.setAttribute('aria-hidden', 'true');
+        avatarElement.textContent = avatar;
+        header.append(avatarElement);
+    }
     const title = document.createElement('h3');
     title.textContent = heading;
-    card.append(title);
+    header.append(title);
+    if (badge) {
+        const badgeElement = document.createElement('span');
+        badgeElement.className = 'dashboard-status-badge ' + badge.className;
+        badgeElement.textContent = badge.label;
+        header.append(badgeElement);
+    }
+    card.append(header);
     details.forEach((detail) => {
         const line = document.createElement('p');
         line.textContent = detail;
@@ -98,17 +107,25 @@ async function loadActivity(kind) {
                 const actionWrapper = document.createElement('p');
                 actionWrapper.append(link);
 
+                const archived = Boolean(item.archived_at || item.status === 'archived');
                 addCard(list, item.title || 'Untitled job', [
                     [item.location || 'Location not listed', item.job_type || 'Job type not listed'].join(' · '),
                     'Posted ' + dateLabel(item.created_at),
-                    // Keep availability visible while preserving the posting-specific applicant link.
-                    item.archived_at || item.status === 'archived' ? 'Archived' : 'Active',
                     deadlineLabel(item.deadline_at)
-                ], actionWrapper);
+                ], actionWrapper, {
+                    label: archived ? 'Archived' : 'Active',
+                    className: archived ? 'is-archived' : 'is-active'
+                });
             } else {
                 const name = [item.first_name, item.last_name].filter(Boolean).join(' ');
-                 addCard(list, name || 'Job seeker', [item.job_title || 'Job title unavailable',
-                    'Status: ' + (item.status || 'Unavailable'), 'Applied ' + dateLabel(item.applied_at)]);
+                const initials = [item.first_name, item.last_name].filter(Boolean).map(part => part[0]).join('').toUpperCase() || 'JS';
+                addCard(list, name || 'Job seeker', [
+                    item.job_title || 'Job title unavailable',
+                    'Applied ' + dateLabel(item.applied_at)
+                ], null, {
+                    label: item.status || 'Unavailable',
+                    className: 'status-' + String(item.status || 'unavailable').toLowerCase().replace(/\s+/g, '-')
+                }, initials);
             }
         });
     } catch (error) {
@@ -130,7 +147,7 @@ async function loadActivity(kind) {
 // Verify the account before enabling the posting form or requesting employer activity.
 async function loadProfile() {
     employerVerified = false;
-    byId('job-fields').disabled = true;
+    if (byId('job-fields')) byId('job-fields').disabled = true;
     byId('retry-profile').hidden = true;
     message('dashboard-message', 'Checking your account...');
     try {
@@ -143,7 +160,7 @@ async function loadProfile() {
             return;
         }
         employerVerified = true;
-        byId('job-fields').disabled = false;
+        if (byId('job-fields')) byId('job-fields').disabled = false;
         message('dashboard-message', '');
         // A missing applications table must not block the working jobs section.
         await Promise.all([loadActivity('jobs'), loadActivity('applications')]);

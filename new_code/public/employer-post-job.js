@@ -2,6 +2,9 @@ const postForm = document.getElementById("post-job-form");
 const postMessage = document.getElementById("post-message");
 const myJobs = document.getElementById("my-jobs");
 const publishButton = postForm.querySelector("button[type=submit]");
+const publishLabel = publishButton.querySelector("span");
+const pageHeading = document.getElementById("post-page-heading");
+const editingIndicator = document.getElementById("editing-indicator");
 
 // A null ID means create mode; an ID means save changes to that existing job.
 let editingJobId = null;
@@ -20,17 +23,22 @@ function beginEdit(job) {
     });
     // Restore the date in Toronto, rather than displaying the next day's UTC date.
     document.getElementById("application-deadline").value = deadlineInputValue(job.deadline_at);
-    publishButton.textContent = "Save changes";
+    pageHeading.textContent = "Edit your opportunity.";
+    publishLabel.textContent = "Save Changes";
     cancelEdit.hidden = false;
+    editingIndicator.hidden = false;
     showPostMessage("Editing: " + job.title, true);
     document.getElementById("title").focus();
+    postForm.scrollIntoView?.({ behavior: "smooth", block: "start" });
 }
 
 function resetPostingForm() {
     editingJobId = null;
     postForm.reset();
-    publishButton.textContent = "Publish job";
+    pageHeading.textContent = "Create an opportunity.";
+    publishLabel.textContent = "Publish Job";
     cancelEdit.hidden = true;
+    editingIndicator.hidden = true;
 }
 
 cancelEdit.addEventListener("click", () => {
@@ -49,22 +57,26 @@ function showPostMessage(message, success) {
 
 function renderMyJobs(jobs) {
     if (jobs.length === 0) {
-        myJobs.innerHTML = `<p class="page-message">You have not posted any jobs yet.</p>`;
+        myJobs.innerHTML = `<div class="postings-empty"><i class="bi bi-briefcase" aria-hidden="true"></i><h3>No job postings yet</h3><p>Your published opportunities will appear here.</p></div>`;
         return;
     }
 
     myJobs.innerHTML = jobs.map((job) => `
-        <article class="application-card employer-job-card">
+        <article class="employer-job-card">
             <div class="employer-job-heading">
-                <h2>${escapeHtml(job.title)}</h2>
+                <div class="employer-job-title-wrap">
+                    <span class="employer-job-icon"><i class="bi bi-briefcase" aria-hidden="true"></i></span>
+                    <div><h3>${escapeHtml(job.title)}</h3><p class="employer-job-meta">${escapeHtml(job.location || "Location not listed")} <span>·</span> ${escapeHtml(job.job_type || "Job type not listed")}</p></div>
+                </div>
                 <div class="employer-job-actions">
-                    <button type="button" class="edit-posting">Edit posting <i class="bi bi-pencil-square" aria-hidden="true"></i></button>
-                    <button type="button" class="archive-posting" data-job-id="${escapeHtml(job.id)}" >${job.archived_at || job.status === "archived" ? "Reopen posting" : "Archive posting"} <i class="bi bi-archive" aria-hidden="true"></i></button>
+                    <button type="button" class="edit-posting"><i class="bi bi-pencil-square" aria-hidden="true"></i> Edit</button>
+                    <button type="button" class="archive-posting" data-job-id="${escapeHtml(job.id)}"><i class="bi ${job.archived_at || job.status === "archived" ? "bi-arrow-counterclockwise" : "bi-archive"}" aria-hidden="true"></i> ${job.archived_at || job.status === "archived" ? "Reopen posting" : "Archive posting"}</button>
                 </div>
             </div>
-            <p class="application-meta">${escapeHtml(job.location || "Location not listed")} · ${escapeHtml(job.job_type || "Job type not listed")}</p>
-            <p class="application-meta">${escapeHtml(job.archived_at || job.status === "archived" ? "Archived" : "Open")}</p>
-            <p class="application-meta">${escapeHtml(deadlineLabel(job.deadline_at))}</p>
+            <div class="employer-job-footer">
+                <span class="posting-status-badge ${job.archived_at || job.status === "archived" ? "is-archived" : "is-active"}">${job.archived_at || job.status === "archived" ? "Archived" : "Active"}</span>
+                <span class="employer-job-deadline"><i class="bi bi-calendar3" aria-hidden="true"></i> ${escapeHtml(deadlineLabel(job.deadline_at))}</span>
+            </div>
         </article>
     `).join("");
     // Bind each button to its own job object instead of putting posting data in HTML.

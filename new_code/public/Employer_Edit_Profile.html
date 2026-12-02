@@ -1,119 +1,106 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
     <head>
+        <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Edit Company Profile</title>
+        <title>Edit Company Profile | CareerConnect</title>
         <link rel="icon" type="image/png" href="images/tab-logo.png">
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-        <link rel="stylesheet" href="Edit_Profile.css">
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="nav-bar.css">
+        <script src="nav-bar.js" defer></script>
+        <link rel="stylesheet" href="recruiter-company-profile.css">
     </head>
-    <body>
-        <div class="page-container">
-
-            <main class="edit-card">
-                <div class="card-header">
-                    <h1>Edit Company Profile</h1>
-                    <nav class="header-links" aria-label="Employer">
-                        <!-- Stage 3A: Return directly to the recruiter dashboard. -->
-                        <a href="Employer_Dashboard.html">Dashboard</a>
-                        <a href="employer-post-job.html">Post a Job</a>
-                        <a href="employer-applicants.html">Applicants</a>
-                    </nav>
+    <body class="recruiter-company-profile">
+        <div id="navbar-container"></div>
+        <main class="company-main edit-company-main">
+            <header class="company-intro">
+                <div>
+                    <p class="eyebrow">COMPANY WORKSPACE</p>
+                    <h1>Edit your company profile.</h1>
+                    <p class="intro-copy">Keep your company information accurate and make a great impression.</p>
                 </div>
+            </header>
 
-            <form class="edit-form">
-                <div class="grid">
+            <p id="edit-message" class="profile-message" role="status" aria-live="polite" hidden></p>
 
-                    <div class="field">
-                        <label for="companyName">
-                            Company Name <span class="required">*</span>
-                        </label>
-                        <input
-                            type="text"
-                            id="companyName"
-                            name="companyName"
-                            placeholder="Enter company name"
-                            required
-                        >
-                    </div>
-
-                    <div class="field">
-                        <label for="contactName">
-                            Contact Name <span class="required">*</span>
-                        </label>
-                        <input
-                            type="text"
-                            id="contactName"
-                            name="contactName"
-                            placeholder="Enter contact name"
-                            required
-                        >
-                    </div>
-
-                    <div class="field">
-                        <label for="email">
-                            Email Address <span class="required">*</span>
-                        </label>
-                        <input
-                            type="email"
-                            id="email"
-                            name="email"
-                            placeholder="Enter email address"
-                            required
-                        >
-                    </div>
-
-                    <div class="field">
-                        <label for="number">
-                            Phone Number
-                        </label>
-                        <input
-                            type="tel"
-                            id="number"
-                            name="number"
-                            placeholder="Enter phone number"
-                        >
-                    </div>
-
-                    <div class="field">
-                        <label for="location">
-                            Location
-                        </label>
-                        <input
-                            type="text"
-                            id="location"
-                            name="location"
-                            placeholder="Enter company location"
-                        >
-                    </div>
-
-                    <div class="field">
-                        <label for="about">
-                            About the Company
-                        </label>
-                        <textarea
-                            id="about"
-                            name="about"
-                            placeholder="Tell us about your company"
-                        ></textarea>
-                    </div>
-
+            <section class="card image-upload-card" aria-labelledby="image-heading">
+                <div class="upload-image-preview">
+                    <img id="company-logo-preview" src="images/default.png" alt="Current company logo">
                 </div>
+                <div class="upload-image-copy">
+                    <p class="eyebrow">COMPANY BRANDING</p>
+                    <h2 id="image-heading">Company logo</h2>
+                    <p>Choose an image that helps candidates recognize your company.</p>
+                    <p class="upload-hint">PNG, JPG or WebP · Up to 5 MB</p>
+                </div>
+                <input type="file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" id="file-path" hidden>
+                <button type="button" class="button button-secondary" id="change-image">
+                    <i class="bi bi-camera" aria-hidden="true"></i> Change image
+                </button>
+            </section>
+
+            <form class="card company-edit-form" novalidate>
+                <section class="form-section" aria-labelledby="company-fields-heading">
+                    <div class="form-section-heading">
+                        <span class="form-section-icon"><i class="bi bi-buildings" aria-hidden="true"></i></span>
+                        <div>
+                            <h2 id="company-fields-heading">Company information</h2>
+                            <p>Share the details candidates need to know.</p>
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="companyName">Company name <span class="required" aria-hidden="true">*</span></label>
+                            <input type="text" id="companyName" name="companyName" placeholder="Enter company name" autocomplete="organization" required>
+                            <span class="field-error" id="companyName-error"></span>
+                        </div>
+                        <div class="field">
+                            <label for="contactName">Contact person's name <span class="required" aria-hidden="true">*</span></label>
+                            <input type="text" id="contactName" name="contactName" placeholder="Enter contact name" autocomplete="name" required>
+                            <span class="field-error" id="contactName-error"></span>
+                        </div>
+                        <div class="field">
+                            <label for="email">Email address <span class="required" aria-hidden="true">*</span></label>
+                            <input type="email" id="email" name="email" placeholder="name@company.com" autocomplete="email" required>
+                            <span class="field-error" id="email-error"></span>
+                        </div>
+                        <div class="field">
+                            <label for="number">Phone number</label>
+                            <input type="tel" id="number" name="number" placeholder="Enter phone number" autocomplete="tel">
+                        </div>
+                        <div class="field field-full">
+                            <label for="location">Location</label>
+                            <input type="text" id="location" name="location" placeholder="City, region or remote" autocomplete="address-level2">
+                        </div>
+                    </div>
+                </section>
+
+                <section class="form-section description-section" aria-labelledby="description-heading">
+                    <div class="form-section-heading">
+                        <span class="form-section-icon"><i class="bi bi-chat-square-text" aria-hidden="true"></i></span>
+                        <div>
+                            <h2 id="description-heading">About your company</h2>
+                            <p>Give candidates a sense of your work and your team.</p>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="about">Company description</label>
+                        <textarea id="about" name="about" rows="7" placeholder="Tell candidates what your company does, what makes your team unique, and what it's like to work with you."></textarea>
+                    </div>
+                </section>
 
                 <div class="form-actions">
-                    <a href="Employer_Profile.html" class="btn cancel">
-                        Cancel
-                    </a>
-
-                    <button type="submit" class="btn save">
-                        <i class="bi bi-save"></i> Save Changes
+                    <a href="Employer_Profile.html" class="button button-secondary cancel">Cancel</a>
+                    <button type="submit" class="button button-primary save-button">
+                        <i class="bi bi-check2" aria-hidden="true"></i> Save Changes
                     </button>
                 </div>
             </form>
-
-            </main>
-        </div>
-        <!-- Stage 3A: Match the existing script filename, including capitalization. -->
+        </main>
         <script src="Employer_Edit_Profile.js"></script>
+        <script src="notifications.js"></script>
     </body>
 </html>

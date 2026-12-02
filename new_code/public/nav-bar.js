@@ -36,6 +36,11 @@
 
     function getPageTitle(currentFile) {
         const lower = currentFile.toLowerCase();
+        if (lower === "employer_dashboard.html") return "Recruiter Dashboard";
+        if (lower === "employer-post-job.html") return "Post a Job";
+        if (lower === "employer-applicants.html") return "Applicants";
+        if (lower === "employer_profile.html") return "Company Profile";
+        if (lower === "employer_edit_profile.html") return "Edit Company Profile";
         if (lower === "dashboard.html") return "Dashboard";
         if (lower === "jobs.html") return "Jobs";
         if (lower === "job.html") return "Job Details";
@@ -167,6 +172,75 @@
         `.trim();
     }
 
+    function renderEmployerSidebarHtml(activeTarget) {
+        const workspaceLinks = [
+            { label: "Dashboard", href: "Employer_Dashboard.html", icon: "house" },
+            { label: "Post a Job", href: "employer-post-job.html", icon: "plus-circle" },
+            { label: "Applicants", href: "employer-applicants.html", icon: "people" }
+        ];
+        const personalLinks = [
+            { label: "My Profile", href: "Employer_Profile.html", icon: "person" },
+            { label: "Settings", href: "settings.html", icon: "gear" },
+            { label: "Logout", href: "#", icon: "box-arrow-right", id: "logout-link" }
+        ];
+        const cachedName = sessionStorage.getItem("careerconnect_name") || "Your account";
+        const cachedInitials = sessionStorage.getItem("careerconnect_initials") || "RC";
+        const escapeMarkup = value => String(value).replace(/[&<>"']/g, character => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[character]);
+        const safeName = escapeMarkup(cachedName);
+        const safeInitials = escapeMarkup(cachedInitials);
+
+        const renderLinks = links => links.map(link => {
+            const isActive = link.href.toLowerCase() === activeTarget.toLowerCase();
+            const activeClass = isActive ? " active" : "";
+            const ariaCurrent = isActive ? ' aria-current="page"' : "";
+            const idAttr = link.id ? ` id="${link.id}"` : "";
+            return `<li><a href="${link.href}" class="sidebar-link${activeClass}"${ariaCurrent}${idAttr}><i class="bi bi-${link.icon}"></i><span>${link.label}</span></a></li>`;
+        }).join("");
+
+        return `
+        <aside id="main-nav" class="seeker-sidebar" aria-label="Main navigation">
+            <div class="sidebar-brand">
+                <a href="Employer_Dashboard.html" class="sidebar-brand-link" aria-label="Go to recruiter dashboard">
+                    <img class="sidebar-logo-img" src="images/careerconnect-logo.png" alt="CareerConnect">
+                </a>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="sidebar-group">
+                    <p class="sidebar-label">WORKSPACE</p>
+                    <ul class="sidebar-links" id="nav-links" data-navbar-managed="true">${renderLinks(workspaceLinks)}</ul>
+                </div>
+                <div class="sidebar-group">
+                    <p class="sidebar-label">PERSONAL</p>
+                    <ul class="sidebar-links">${renderLinks(personalLinks)}</ul>
+                </div>
+            </nav>
+            <div class="sidebar-footer">
+                <a href="Employer_Profile.html" class="sidebar-account" aria-label="Go to your recruiter profile">
+                    <span id="sidebar-avatar" class="seeker-avatar-circle">${safeInitials}</span>
+                    <span class="account-meta"><strong id="sidebar-account-name">${safeName}</strong><span>Recruiter</span></span>
+                </a>
+            </div>
+        </aside>`.trim();
+    }
+
+    function renderEmployerTopbarHtml(currentFile) {
+        const pageTitle = getPageTitle(currentFile);
+        return `
+        <header class="top-header seeker-topbar">
+            <div class="seeker-topbar-left">
+                <button id="hamburger" class="seeker-hamburger-btn" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="main-nav"><i class="bi bi-list"></i></button>
+                <nav class="seeker-breadcrumb" aria-label="Breadcrumb"><span>My workspace</span><span class="seeker-breadcrumb-sep" aria-hidden="true">/</span><strong>${pageTitle}</strong></nav>
+            </div>
+            <a href="Employer_Profile.html" id="header-avatar" class="seeker-avatar-circle seeker-header-avatar" title="My profile" aria-label="My profile"></a>
+        </header>`.trim();
+    }
+
     function renderEmployerNavbarHtml() {
         const currentFile = window.location.pathname.split("/").pop() || "index.html";
         const activeTarget = getActiveHref(currentFile);
@@ -218,22 +292,39 @@
     async function hydrateSeekerAccount() {
         const cachedName = sessionStorage.getItem("careerconnect_name") || "Your account";
         const cachedInitials = sessionStorage.getItem("careerconnect_initials") || "JS";
+        const profileLink = document.body.classList.contains("recruiter-shell")
+            ? "Employer_Profile.html"
+            : "Profile.html";
         applySeekerAccountInfo(cachedName, cachedInitials);
 
         try {
             const res = await fetch("/api/profile");
             if (!res.ok) return;
             const profile = await res.json();
-            if (!profile || profile.role !== "job_seeker") return;
+            if (!profile || !["job_seeker", "employer"].includes(profile.role)) return;
 
-            const first = typeof profile.first_name === "string" ? profile.first_name.trim() : "";
+            const first = typeof profile.first_name === "string"
+                ? profile.first_name.trim()
+                : (typeof profile.contact_name === "string" ? profile.contact_name.trim() : "");
             const last = typeof profile.last_name === "string" ? profile.last_name.trim() : "";
-            const fullName = [first, last].filter(Boolean).join(" ") || "Your account";
-            const initials = [first[0], last[0]].filter(Boolean).join("").toUpperCase() || "JS";
+            const fullName = [first, last].filter(Boolean).join(" ")
+                || profile.company_name
+                || "Your account";
+            const initials = fullName.split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase()
+                || (profile.role === "employer" ? "RC" : "JS");
 
             sessionStorage.setItem("careerconnect_name", fullName);
             sessionStorage.setItem("careerconnect_initials", initials);
             applySeekerAccountInfo(fullName, initials);
+            const account = document.querySelector(".sidebar-account");
+            if (account) {
+                account.href = profileLink;
+                account.setAttribute("aria-label", profile.role === "employer"
+                    ? "Go to your recruiter profile"
+                    : "Go to your profile");
+            }
+            const avatar = document.getElementById("header-avatar");
+            if (avatar) avatar.href = profileLink;
         } catch (_) {}
     }
 
@@ -270,12 +361,19 @@
             return;
         }
 
-        const html = renderEmployerNavbarHtml();
+        const currentFile = window.location.pathname.split("/").pop() || "index.html";
+        const activeTarget = getActiveHref(currentFile);
+        document.body.classList.add("seeker-shell", "recruiter-shell");
+        const sidebarHtml = renderEmployerSidebarHtml(activeTarget);
+        const html = hasTopHeader
+            ? sidebarHtml
+            : `${sidebarHtml}\n${renderEmployerTopbarHtml(currentFile)}`;
         if (container) {
             container.outerHTML = html;
-        } else if (!hasTopHeader) {
+        } else {
             document.body.insertAdjacentHTML("afterbegin", html);
         }
+        hydrateSeekerAccount();
 
         if (!document.body.classList.contains("nav-collapsed")) {
             document.body.classList.add("nav-collapsed");

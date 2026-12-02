@@ -229,7 +229,8 @@ app.use('/uploads', (req, res, next) => {
 
 // Serve frontend files
 // Vercel may start from the repository root rather than new_code.
-app.use(express.static(path.join(__dirname, "..", "public")));
+app.get("/", (req, res) => res.sendFile(path.join(PUBLIC_DIR, "index.html")));
+app.use(express.static(PUBLIC_DIR, { index: false }));
 
 
  // MySQL connection

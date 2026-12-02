@@ -1,35 +1,122 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Applicants</title>
-        <link rel="icon" type="image/png" href="images/tab-logo.png">
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-        <link rel="stylesheet" href="nav-bar.css">
-        <script src="nav-bar.js" defer></script>
-        <link rel="stylesheet" href="profile.css">
-        <link rel="stylesheet" href="applications.css">
-    </head>
-    <body class="nav-collapsed">
-        <div id="navbar-container"></div>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Applicants | CareerConnect</title>
+    <link rel="icon" type="image/png" href="images/tab-logo.png">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="nav-bar.css">
+    <script src="nav-bar.js" defer></script>
+    <link rel="stylesheet" href="employer-applicants.css">
+</head>
+<body class="nav-collapsed recruiter-page recruiter-applicants-page">
+    <div id="navbar-container"></div>
+    <main class="recruiter-page-main">
+        <header class="recruiter-page-intro">
+            <h1>Meet your applicants.</h1>
+            <p>Discover the people behind every application and find your next great hire.</p>
+        </header>
 
-        <section>
-            <span class="header">
-                <p><b>Applicants</b></p>
-            </span>
-            <p>Update the status of people who applied to your jobs.</p>
-            <!-- Stage 3B: Filter loaded records locally; retry only reloads data, never submits it. -->
-            <div class="status-row page-width">
-                <label for="status-filter">Filter by status</label>
-                <select id="status-filter" disabled><option value="">All statuses</option><option value="Applied">Applied</option><option value="Under Review">Under Review</option><option value="Interview">Interview</option><option value="Offered">Offered</option><option value="Rejected">Rejected</option></select>
-                <button id="retry-applicants" class="save-status" type="button" hidden>Retry loading</button>
-            </div>
-            <div id="applicants-list" aria-busy="false" class="page-width job-list"></div>
-            <p id="applicants-message" class="page-message page-width" role="status" hidden></p>
+        <section class="applicant-stats" aria-label="Applicant statistics" aria-live="polite">
+            <article class="applicant-stat stat-total">
+                <span>Total Applicants</span>
+                <strong id="stat-total">—</strong>
+                <i class="bi bi-people" aria-hidden="true"></i>
+            </article>
+            <article class="applicant-stat stat-review">
+                <span>Under Review</span>
+                <strong id="stat-review">—</strong>
+                <i class="bi bi-hourglass-split" aria-hidden="true"></i>
+            </article>
+            <article class="applicant-stat stat-interview">
+                <span>Interviews</span>
+                <strong id="stat-interview">—</strong>
+                <i class="bi bi-calendar-check" aria-hidden="true"></i>
+            </article>
+            <article class="applicant-stat stat-offers">
+                <span>Offers</span>
+                <strong id="stat-offers">—</strong>
+                <i class="bi bi-stars" aria-hidden="true"></i>
+            </article>
         </section>
 
-        <script src="applications-common.js"></script>
-        <script src="employer-applicants.js"></script>
-    </body>
+        <section class="applicants-toolbar" aria-label="Search and filter applicants">
+            <label class="applicant-search">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <span class="visually-hidden">Search applicants by name</span>
+                <input id="applicant-search" type="search" placeholder="Search applicants by name..." autocomplete="off">
+            </label>
+            <label class="applicant-filter">
+                <span class="visually-hidden">Filter by application status</span>
+                <select id="status-filter" disabled>
+                    <option value="">All statuses</option>
+                    <option value="Applied">Applied</option>
+                    <option value="Under Review">Under Review</option>
+                    <option value="Interview">Interview</option>
+                    <option value="Offered">Offered</option>
+                    <option value="Rejected">Rejected</option>
+                </select>
+            </label>
+            <label class="applicant-filter">
+                <span class="visually-hidden">Filter by job posting</span>
+                <select id="job-filter" disabled>
+                    <option value="">All job postings</option>
+                </select>
+            </label>
+            <label class="applicant-filter applicant-sort">
+                <span class="visually-hidden">Sort by application date</span>
+                <select id="date-sort" disabled>
+                    <option value="newest">Newest first</option>
+                    <option value="oldest">Oldest first</option>
+                </select>
+            </label>
+            <button id="retry-applicants" class="button-secondary retry-applicants" type="button" hidden>Retry loading</button>
+        </section>
+
+        <p id="applicants-message" class="applicants-message" role="status" aria-live="polite">Checking your account and loading applications...</p>
+
+        <section id="applicants-list" class="applicants-table-card" aria-label="Applicants" aria-busy="false" hidden>
+            <div class="applicants-table-scroll">
+                <table class="applicants-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Applicant</th>
+                            <th scope="col">Job applied for</th>
+                            <th scope="col">Application date</th>
+                            <th scope="col">Status</th>
+                            <th scope="col"><span class="visually-hidden">Actions</span></th>
+                        </tr>
+                    </thead>
+                    <tbody id="applicants-table-body"></tbody>
+                </table>
+            </div>
+            <div id="applicant-cards" class="applicant-cards"></div>
+        </section>
+    </main>
+
+    <div id="applicant-drawer-overlay" class="applicant-drawer-overlay" hidden></div>
+    <aside id="applicant-drawer" class="applicant-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-name" hidden>
+        <header class="drawer-header">
+            <div>
+                <p class="post-section-eyebrow">APPLICATION DETAILS</p>
+                <h2 id="drawer-name">Applicant</h2>
+                <p id="drawer-job-title" class="drawer-job-title"></p>
+            </div>
+            <button id="drawer-close" class="drawer-close" type="button" aria-label="Close applicant details"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+        </header>
+        <div id="drawer-content" class="drawer-content"></div>
+        <footer class="drawer-footer">
+            <label for="drawer-status">Application status</label>
+            <div class="drawer-status-row">
+                <select id="drawer-status"></select>
+                <button id="drawer-save-status" class="button-primary" type="button">Save status</button>
+            </div>
+            <p id="drawer-status-message" class="save-message" role="status" hidden></p>
+        </footer>
+    </aside>
+
+    <script src="applications-common.js"></script>
+    <script src="employer-applicants.js"></script>
+</body>
 </html>
