@@ -1,204 +1,178 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Profile</title>
-        <link rel="icon" type="image/png" href="images/tab-logo.png">
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=photo_camera" />
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300&display=swap" rel="stylesheet">
-        <link rel="stylesheet" href="nav-bar.css">
-        <script src="nav-bar.js" defer></script>
-        <link rel="stylesheet" href="profile.css?v=3">
-    </head>
-    <body class="nav-collapsed">
-        <div id="navbar-container"></div>
-        <section>
-            <span class="header">
-                <p><b>My Profile</b></p>
-                <a href="Edit_Profile.html" class="edit-btn">Edit Profile</a>
-            </span>
-            
-            <p> Keep your profile up to date.</p>
-            
-        </section>
-        <section>
-            <div class="profile-panel">
-                <div class="profile-card seeker-profile">
-                    <div class="profile-info">
-                        <!-- 
-                            ===================================================================
-                            BACKEND INTEGRATION NOTES (Node.js + SQL) - PROFILE PICTURE:
-                            ===================================================================
-                            1. Node.js Route Needed:
-                               - POST /api/profile/upload-avatar
-                               - Handle multipart/form-data using the 'multer' package.
-                               - Save the uploaded image to server folder (e.g., 'public/uploads/').
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | CareerConnect</title>
+    <link rel="icon" type="image/png" href="images/tab-logo.png">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="nav-bar.css">
+    <link rel="stylesheet" href="profile.css?v=3">
+    <link rel="stylesheet" href="jobs-filter.css">
+    <link rel="stylesheet" href="job-details.css">
+    <link rel="stylesheet" href="my-profile.css">
+    <script src="nav-bar.js" defer></script>
+</head>
+<body class="nav-collapsed jobs-page my-profile-page">
+    <div id="navbar-container"></div>
 
-                            2. SQL Database Requirements:
-                               - In 'users' table, store file path as VARCHAR:
-                                 ALTER TABLE users ADD COLUMN profile_picture VARCHAR(255) DEFAULT 'images/default.png';
-                               - SQL Update query:
-                                 UPDATE users SET profile_picture = ? WHERE id = ?;
+    <main class="jobs-workspace profile-workspace">
+        <header class="jobs-intro profile-page-heading">
+            <div>
+                <h1>My Profile</h1>
+                <p>Keep your profile up to date.</p>
+            </div>
+            <a href="Edit_Profile.html" class="jobs-primary"><i class="bi bi-pencil" aria-hidden="true"></i> Edit Profile</a>
+        </header>
 
-                            3. Frontend Upload Logic (in profile.js):
-                               - When user selects a file below, JS sends FormData with field 'avatar':
-                                 const formData = new FormData();
-                                 formData.append('avatar', fileInput.files[0]);
-                                 fetch('/api/profile/upload-avatar', { method: 'POST', body: formData });
-                            ===================================================================
-                        -->
-                 <div class="profile-picture">
-                            <img src="images/default.png" alt="Profile picture"
-                             onerror="this.src='images/default.png'">
-                            <button type="button" id="camera-btn" class="camera-btn">
-                                <span class="material-symbols-rounded">
-                                  photo_camera  
-                                </span>
-                            </button>
-                            <input type="file" accept="image/jpeg, image/png, image/jpg, image/svg+xml" id="file-path" hidden>
+        <section class="job-details-card seeker-profile" aria-labelledby="profile-name">
+            <div class="profile-info">
+                <div class="profile-picture">
+                    <img src="images/default.png" alt="Profile picture" onerror="this.src='images/default.png'">
+                    <button type="button" id="camera-btn" class="camera-btn" aria-label="Profile photo options" aria-controls="avatar-menu">
+                        <i class="bi bi-camera" aria-hidden="true"></i>
+                    </button>
+                    <input type="file" accept="image/jpeg, image/png, image/jpg, image/svg+xml" id="file-path" hidden>
 
-                            <div id="avatar-menu" class="avatar-menu" hidden>
-                                <button type="button" id="upload-photo-btn">Upload Photo</button>
-                                <button type="button" id="delete-avatar-btn" class="delete-btn">Remove Photo</button>
-                                
-                            </div>
-                        </div>
-</div>
+                    <div id="avatar-menu" class="avatar-menu" hidden>
+                        <button type="button" id="upload-photo-btn">Upload Photo</button>
+                        <button type="button" id="delete-avatar-btn" class="delete-btn">Remove Photo</button>
+                    </div>
+                </div>
 
-                        <div class="profile-text">
-                        <p id="profile-name">Loading...</p>
-                        <p id="profile-career">Loading...</p>
-                        </div>
-
-                    <div class="profile-details">
-                        <div class="detail-grid">
-                        <p class="detail-item detail-wide">
-                            <span class="detail-icon" aria-hidden="true"><i class="bi bi-envelope"></i></span>
-                            <span class="detail-copy">
-                                <span class="detail-label">Email</span>
-                                <span id="profile-email">Loading...</span>
-                            </span>
-                        </p>
-
-                        <p class="detail-item">
-                            <span class="detail-icon" aria-hidden="true"><i class="bi bi-telephone"></i></span>
-                            <span class="detail-copy">
-                                <span class="detail-label">Phone</span>
-                                <span id="profile-phone">Loading...</span>
-                            </span>
-                        </p>
-
-                        <p class="detail-item">
-                            <span class="detail-icon" aria-hidden="true"><i class="bi bi-geo-alt"></i></span>
-                            <span class="detail-copy">
-                                <span class="detail-label">Location</span>
-                                <span id="profile-location">Loading...</span>
-                            </span>
-                        </p>
-
-                        <p id="profile-address-row" class="detail-item" hidden>
-                            <span class="detail-icon" aria-hidden="true"><i class="bi bi-house"></i></span>
-                            <span class="detail-copy">
-                                <span class="detail-label">Address</span>
-                                <span id="profile-address"></span>
-                            </span>
-                        </p>
-
-                        <p id="profile-postal-code-row" class="detail-item" hidden>
-                            <span class="detail-icon" aria-hidden="true"><i class="bi bi-mailbox"></i></span>
-                            <span class="detail-copy">
-                                <span class="detail-label">Postal code</span>
-                                <span id="profile-postal-code"></span>
-                            </span>
-                        </p>
-                        </div>
-
-                        <div class="about-block">
-                            <p class="detail-label">About</p>
-                            <p id="profile-about">Loading...</p>
-                        </div>
-
-                        <div class="skills-section">
-
-    <button type="button" class="skills-toggle" id="skills-toggle">
-    <span><b>Skills</b></span>
-    <i class="bi bi-chevron-down"></i>
-</button>
-
-    <div class="selected-skills" id="selected-skills">
-    </div>
-
-    <div class="skills-options" id="skills-options">
-        <div class="custom-skill-row" style="display:flex;align-items:center;gap:8px;width:100%;">
-            <input type="text" id="custom-skill-input" placeholder="Type any skill (e.g. Docker, Figma, French)" maxlength="100" style="flex:1;min-width:0;height:38px;padding:0 12px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;box-sizing:border-box;">
-            <button type="button" id="add-skill-btn" class="save-skills-btn" style="margin:0;width:auto;height:38px;padding:0 16px;flex-shrink:0;">Add</button>
-        </div>
-        <div id="skill-suggestions" style="display:flex;flex-wrap:wrap;gap:6px;">
-            <button type="button" class="skill-suggestion-chip" data-skill="Java">+ Java</button>
-            <button type="button" class="skill-suggestion-chip" data-skill="Python">+ Python</button>
-            <button type="button" class="skill-suggestion-chip" data-skill="JavaScript">+ JavaScript</button>
-            <button type="button" class="skill-suggestion-chip" data-skill="TypeScript">+ TypeScript</button>
-            <button type="button" class="skill-suggestion-chip" data-skill="HTML/CSS">+ HTML/CSS</button>
-            <button type="button" class="skill-suggestion-chip" data-skill="SQL">+ SQL</button>
-            <button type="button" class="skill-suggestion-chip" data-skill="React">+ React</button>
-            <button type="button" class="skill-suggestion-chip" data-skill="Node.js">+ Node.js</button>
-            <button type="button" class="skill-suggestion-chip" data-skill="Git">+ Git</button>
-            <button type="button" class="skill-suggestion-chip" data-skill="Docker">+ Docker</button>
-            <button type="button" class="skill-suggestion-chip" data-skill="Linux">+ Linux</button>
-            <button type="button" class="skill-suggestion-chip" data-skill="Communication">+ Communication</button>
-            <button type="button" class="skill-suggestion-chip" data-skill="Teamwork">+ Teamwork</button>
-        </div>
-        <button type="button" id="save-skills-btn" class="save-skills-btn">
-        Save Skills
-        </button>
-
-    </div>
-
-</div>
-
-                        <div class="resume-section">
-                            <div class="resume-header">
-                                <span>Resume</span>
-                                <button type="button" id="resume-toggle" class="resume-add" aria-label="Add resume" aria-expanded="false">
-                                    <i class="bi bi-chevron-down"></i>
-                                </button>
-                            </div>
-
-                            <!-- Two Resume Options -->
-                            <div id="resume-choice-buttons" class="resume-choice-buttons">
-                                <label for="resume-file" class="resume-choice-btn">
-                                    <i class="bi bi-upload"></i> Upload Current Resume
-                                </label>
-                                <input type="file" id="resume-file" accept=".pdf,.doc,.docx" hidden />
-
-                                <a href="resume-builder/resume-builder.html" class="resume-choice-btn ai-btn">
-                                    <i class="bi bi-stars"></i> Create a New Resume
-                                </a>
-                            </div>
-
-                            <!-- Shows file name + Save button once selected -->
-                            <div id="resume-box" class="resume-box" hidden>
-                                <span id="chosen-file-name" class="chosen-file-name"></span>
-                                <button type="button" class="resume-save">Save Resume</button>
-                            </div>
-                            <div id="resume-preview" class="resume-preview" hidden>
-                                <iframe id="resume-iframe" src="" title="Resume preview"></iframe>
-                                <div class="resume-actions" id="resume-actions" hidden>
-                                    <button type="button" id="delete-resume-btn" class="delete-resume-btn">Remove Resume</button>
-                                </div>
-                            </div>
-                        <button type="button" id="feedbackBtn" style="margin-top:12px;">Get AI Feedback on My Resume</button>
-                        <div id="feedbackPanel" aria-live="polite"></div>
+                <div class="profile-text">
+                    <h2 id="profile-name">Loading...</h2>
+                    <p id="profile-career">Loading...</p>
                 </div>
             </div>
-        </div>
-    </section>
+
+            <div class="profile-details">
+                <div class="detail-grid">
+                    <p class="detail-item detail-wide">
+                        <span class="detail-icon" aria-hidden="true"><i class="bi bi-envelope"></i></span>
+                        <span class="detail-copy">
+                            <span class="detail-label">Email</span>
+                            <span id="profile-email">Loading...</span>
+                        </span>
+                    </p>
+
+                    <p class="detail-item">
+                        <span class="detail-icon" aria-hidden="true"><i class="bi bi-telephone"></i></span>
+                        <span class="detail-copy">
+                            <span class="detail-label">Phone</span>
+                            <span id="profile-phone">Loading...</span>
+                        </span>
+                    </p>
+
+                    <p class="detail-item">
+                        <span class="detail-icon" aria-hidden="true"><i class="bi bi-geo-alt"></i></span>
+                        <span class="detail-copy">
+                            <span class="detail-label">Location</span>
+                            <span id="profile-location">Loading...</span>
+                        </span>
+                    </p>
+
+                    <p id="profile-address-row" class="detail-item" hidden>
+                        <span class="detail-icon" aria-hidden="true"><i class="bi bi-house"></i></span>
+                        <span class="detail-copy">
+                            <span class="detail-label">Address</span>
+                            <span id="profile-address"></span>
+                        </span>
+                    </p>
+
+                    <p id="profile-postal-code-row" class="detail-item" hidden>
+                        <span class="detail-icon" aria-hidden="true"><i class="bi bi-mailbox"></i></span>
+                        <span class="detail-copy">
+                            <span class="detail-label">Postal code</span>
+                            <span id="profile-postal-code"></span>
+                        </span>
+                    </p>
+                </div>
+
+                <div class="about-block">
+                    <p class="detail-label">About</p>
+                    <p id="profile-about">Loading...</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="job-details-card skills-section" aria-labelledby="profile-skills-heading">
+            <h2 id="profile-skills-heading">
+                <button type="button" class="skills-toggle profile-section-heading" id="skills-toggle" aria-controls="skills-options">
+                    <span class="profile-section-icon" aria-hidden="true"><i class="bi bi-stars"></i></span>
+                    <span>Skills</span>
+                    <i class="bi bi-chevron-down profile-section-chevron" aria-hidden="true"></i>
+                </button>
+            </h2>
+            <div class="selected-skills" id="selected-skills">
+            </div>
+
+            <div class="skills-options" id="skills-options">
+                <div class="custom-skill-row">
+                    <input type="text" id="custom-skill-input" aria-label="Add a skill" placeholder="Type any skill (e.g. Docker, Figma, French)" maxlength="100">
+                    <button type="button" id="add-skill-btn" class="jobs-primary">Add</button>
+                </div>
+                <div id="skill-suggestions">
+                    <button type="button" class="skill-suggestion-chip" data-skill="Java">+ Java</button>
+                    <button type="button" class="skill-suggestion-chip" data-skill="Python">+ Python</button>
+                    <button type="button" class="skill-suggestion-chip" data-skill="JavaScript">+ JavaScript</button>
+                    <button type="button" class="skill-suggestion-chip" data-skill="TypeScript">+ TypeScript</button>
+                    <button type="button" class="skill-suggestion-chip" data-skill="HTML/CSS">+ HTML/CSS</button>
+                    <button type="button" class="skill-suggestion-chip" data-skill="SQL">+ SQL</button>
+                    <button type="button" class="skill-suggestion-chip" data-skill="React">+ React</button>
+                    <button type="button" class="skill-suggestion-chip" data-skill="Node.js">+ Node.js</button>
+                    <button type="button" class="skill-suggestion-chip" data-skill="Git">+ Git</button>
+                    <button type="button" class="skill-suggestion-chip" data-skill="Docker">+ Docker</button>
+                    <button type="button" class="skill-suggestion-chip" data-skill="Linux">+ Linux</button>
+                    <button type="button" class="skill-suggestion-chip" data-skill="Communication">+ Communication</button>
+                    <button type="button" class="skill-suggestion-chip" data-skill="Teamwork">+ Teamwork</button>
+                </div>
+                <button type="button" id="save-skills-btn" class="jobs-primary">Save Skills</button>
+            </div>
+        </section>
+
+        <section class="job-details-card resume-section" aria-labelledby="profile-resume-heading">
+            <div class="resume-header">
+                <h2 id="profile-resume-heading" class="profile-section-heading">
+                    <span class="profile-section-icon" aria-hidden="true"><i class="bi bi-file-earmark-text"></i></span> Resume
+                </h2>
+                <button type="button" id="resume-toggle" class="resume-add" aria-label="Resume options" aria-expanded="false">
+                    <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                </button>
+            </div>
+            <!-- Two Resume Options -->
+            <div id="resume-choice-buttons" class="resume-choice-buttons">
+                <label for="resume-file" class="jobs-secondary">
+                    <i class="bi bi-upload" aria-hidden="true"></i> Upload Current Resume
+                </label>
+                <input type="file" id="resume-file" accept=".pdf,.doc,.docx" class="profile-file-input">
+
+                <a href="resume-builder/resume-builder.html" class="jobs-secondary">
+                    <i class="bi bi-stars" aria-hidden="true"></i> Create a New Resume
+                </a>
+            </div>
+
+            <!-- Shows file name + Save button once selected -->
+            <div id="resume-box" class="resume-box" hidden>
+                <span id="chosen-file-name" class="chosen-file-name"></span>
+                <button type="button" class="resume-save jobs-primary">Save Resume</button>
+            </div>
+            <div id="resume-preview" class="resume-preview" hidden>
+                <iframe id="resume-iframe" src="" title="Resume preview"></iframe>
+                <div class="resume-actions" id="resume-actions" hidden>
+                    <button type="button" id="delete-resume-btn" class="jobs-secondary">Remove Resume</button>
+                </div>
+            </div>
+            <button type="button" id="feedbackBtn" class="jobs-primary">
+                <i class="bi bi-stars" aria-hidden="true"></i> Get AI Feedback on My Resume
+            </button>
+            <div id="feedbackPanel" aria-live="polite"></div>
+        </section>
+    </main>
+
     <script src="storage-config.js"></script>
-        <script src="profile.js"></script>
+    <script src="profile.js"></script>
     <script src="notifications.js"></script>
     <script src="feedback-ui.js"></script>
-    </body>
+</body>
 </html>

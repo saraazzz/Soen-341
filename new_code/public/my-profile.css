@@ -1,0 +1,298 @@
+.my-profile-page .profile-page-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--jobs-space-md);
+    margin-bottom: var(--jobs-section-gap);
+}
+
+.my-profile-page .profile-workspace > .job-details-card {
+    display: block;
+    margin: 0 0 var(--jobs-section-gap);
+    padding: clamp(16px, 2vw, 24px);
+    border: 1px solid var(--jobs-border);
+    text-align: left;
+}
+
+.my-profile-page .profile-info {
+    max-width: none;
+    padding-top: var(--jobs-space-xs);
+}
+
+.my-profile-page .profile-picture {
+    width: 88px !important;
+    height: 88px !important;
+    background: var(--jobs-lavender);
+}
+
+.my-profile-page .seeker-profile .profile-picture img {
+    box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--jobs-lavender);
+}
+
+.my-profile-page .camera-btn {
+    width: 32px;
+    height: 32px;
+    border: 2px solid #fff;
+    background: var(--jobs-purple);
+    font-size: 0.9rem;
+    box-shadow: none;
+}
+
+.my-profile-page .camera-btn:hover {
+    background: var(--jobs-hover);
+}
+
+.my-profile-page .avatar-menu {
+    top: calc(100% + 4px);
+    bottom: auto;
+    border-color: var(--jobs-border);
+    box-shadow: 0 4px 14px #17142e20;
+    overflow: visible;
+}
+
+.my-profile-page .avatar-menu button:hover {
+    background: var(--jobs-lavender);
+}
+
+.my-profile-page #profile-name {
+    color: var(--jobs-ink);
+    font-size: clamp(1.25rem, 2.2vw, 1.6rem);
+    overflow-wrap: anywhere;
+}
+
+.my-profile-page #profile-career {
+    margin-top: var(--jobs-space-xs);
+    background: var(--jobs-lavender);
+    color: var(--jobs-hover);
+}
+
+.my-profile-page .profile-details {
+    margin-top: var(--jobs-section-gap);
+    padding-top: 0;
+}
+
+.my-profile-page .detail-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.my-profile-page :is(.detail-item, .about-block) {
+    padding: 10px 12px;
+    border-color: var(--jobs-border);
+    border-radius: 12px;
+    background: var(--jobs-lavender);
+}
+
+.my-profile-page .detail-icon {
+    color: var(--jobs-purple);
+    box-shadow: none;
+}
+
+.my-profile-page .detail-label {
+    color: var(--jobs-muted);
+}
+
+.my-profile-page .detail-copy span:last-child,
+.my-profile-page .about-block #profile-about {
+    color: var(--jobs-ink);
+    font-size: 0.9rem;
+}
+
+.my-profile-page .about-block #profile-about {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.my-profile-page .seeker-profile .is-empty {
+    color: var(--jobs-muted) !important;
+}
+
+.my-profile-page .profile-section-heading {
+    display: flex;
+    align-items: center;
+    gap: var(--jobs-space-sm);
+    color: var(--jobs-ink);
+    font-size: 1.15rem;
+    font-weight: 750;
+}
+
+.my-profile-page .skills-toggle {
+    justify-content: flex-start;
+    border: 0;
+    padding: 0;
+}
+
+.my-profile-page .profile-section-icon {
+    display: grid;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    place-items: center;
+    border-radius: 9px;
+    background: var(--jobs-lavender);
+    color: var(--jobs-purple);
+    font-size: 1rem;
+}
+
+.my-profile-page .skills-toggle .profile-section-icon i {
+    transform: none;
+}
+
+.my-profile-page .profile-section-chevron {
+    margin-inline-start: auto;
+}
+
+.my-profile-page .profile-section-chevron,
+.my-profile-page .resume-add {
+    color: var(--jobs-hover);
+}
+
+.my-profile-page .skills-toggle:hover,
+.my-profile-page .resume-add:hover {
+    color: var(--jobs-hover);
+}
+
+.my-profile-page .selected-skills {
+    margin: 0;
+}
+
+.my-profile-page .selected-skills:not(:empty),
+.my-profile-page .skills-options.show {
+    margin-top: var(--jobs-space-md);
+}
+
+.my-profile-page .skills-options {
+    padding: 0;
+    align-items: flex-start;
+}
+
+.my-profile-page :is(.skill-tag, .skill-suggestion-chip) {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    padding: 4px 10px;
+    border: 1px solid var(--jobs-border);
+    border-radius: 999px;
+    background: var(--jobs-lavender);
+    color: var(--jobs-hover);
+    font-size: 0.85rem;
+}
+
+.my-profile-page .skill-tag span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.my-profile-page .skill-tag button {
+    min-width: 20px;
+    height: 22px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+.my-profile-page :is(.skill-tag button, .skill-suggestion-chip):hover {
+    background: var(--jobs-tint);
+}
+
+.my-profile-page .skill-suggestion-chip {
+    cursor: pointer;
+}
+
+.my-profile-page :is(.custom-skill-row, #skill-suggestions) {
+    display: flex;
+    gap: var(--jobs-space-sm);
+    width: 100%;
+}
+
+.my-profile-page #skill-suggestions {
+    flex-wrap: wrap;
+}
+
+.my-profile-page #custom-skill-input {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+    height: var(--jobs-control-height);
+    padding: 0 12px;
+    border: 1px solid var(--jobs-border);
+    border-radius: 9px;
+    font: inherit;
+    cursor: text;
+}
+
+.my-profile-page #custom-skill-input:focus {
+    border-color: #8b5cf6;
+}
+
+.my-profile-page .profile-file-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+}
+
+.my-profile-page .resume-choice-buttons:has(#resume-file:focus-visible) label {
+    outline: 2.5px solid #8b5cf6;
+    outline-offset: 2px;
+}
+
+.my-profile-page .resume-preview {
+    margin-top: var(--jobs-space-md);
+}
+
+.my-profile-page #resume-iframe {
+    height: clamp(300px, 48vh, 460px);
+    border-color: var(--jobs-border);
+    border-radius: 12px;
+    background: var(--jobs-lavender);
+}
+
+.my-profile-page .resume-box {
+    max-width: 100%;
+    flex-wrap: wrap;
+    overflow-wrap: anywhere;
+}
+
+.my-profile-page .resume-save,
+.my-profile-page #feedbackBtn {
+    border-radius: 10px;
+    background: var(--jobs-purple);
+}
+
+.my-profile-page .resume-save:hover,
+.my-profile-page #feedbackBtn:hover:not(:disabled) {
+    background: var(--jobs-hover);
+}
+
+.my-profile-page #feedbackBtn {
+    margin-top: var(--jobs-space-md);
+    padding: 6px 13px;
+    font-size: 0.86rem;
+    font-weight: 700;
+}
+
+.my-profile-page #feedbackPanel {
+    margin-top: 0;
+    overflow-wrap: anywhere;
+}
+
+.my-profile-page #feedbackPanel:not(:empty) {
+    margin-top: var(--jobs-space-md);
+}
+
+.my-profile-page .feedback-card {
+    border-color: var(--jobs-border);
+    background: var(--jobs-lavender);
+    box-shadow: none;
+}
+
+@media (max-width: 640px) {
+    .my-profile-page .detail-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

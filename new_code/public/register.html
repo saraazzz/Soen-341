@@ -3,40 +3,73 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Create an Account</title>
+    <title>Create an Account | CareerConnect</title>
     <link rel="icon" type="image/png" href="images/tab-logo.png">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="registration-progress.css">
+    <link rel="stylesheet" href="auth.css">
+    <link rel="stylesheet" href="register.css">
+    <script src="register-choice.js" defer></script>
 </head>
-
 <body>
-
-    <div class="welcome-page">
-
-        <div class="welcome-container">
-
-            <h1>Create an Account</h1>
-
-            <p>Choose the type of account you want to create.</p>
-
-            <div class="auth-buttons">
-
-                <a href="job-seeker-register.html" class="btn login-btn">
-                    I'm a Job Seeker
-                </a>
-
-                <a href="employer-register.html" class="btn register-btn">
-                    I'm an Employer
-                </a>
-
-                <a href="index.html" class="back-link">
-                    Back
-                </a>
-
+    <main class="signup-layout">
+        <div class="signup-brand-panel">
+            <div class="signup-curves" aria-hidden="true"></div>
+            <a class="signup-brand" href="index.html">
+                <img src="images/careerconnect-logo.png" alt="CareerConnect" width="1920" height="540">
+            </a>
+            <div class="signup-brand-copy">
+                <p class="signup-eyebrow">Find your possibilities</p>
+                <p class="signup-tagline">Big ambitions.<br>Meaningful <span>connections.</span></p>
+                <p>Connecting talented people with the opportunities that matter.</p>
             </div>
-
         </div>
 
-    </div>
+        <section class="signup-content" aria-labelledby="signup-heading">
+            <div class="signup-picker-content">
+                <ol class="signup-progress" aria-label="Registration progress">
+                    <li aria-current="step"><span class="signup-step-number" aria-hidden="true">1</span> Choose role</li>
+                    <li><span class="signup-step-number" aria-hidden="true">2</span> Account setup</li>
+                </ol>
+                <h1 id="signup-heading">Let's get you started.</h1>
+                <p id="signup-prompt">How would you like to use CareerConnect?</p>
 
+                <form id="account-picker" action="job-seeker-register.html">
+                    <fieldset aria-describedby="signup-prompt">
+                        <legend class="visually-hidden">Account type</legend>
+                        <label class="account-option">
+                            <input class="visually-hidden" type="radio" name="account-type" value="job-seeker" aria-labelledby="seeker-label" aria-describedby="seeker-description" checked>
+                            <span class="account-card">
+                                <i class="bi bi-briefcase account-icon" aria-hidden="true"></i>
+                                <span>
+                                    <strong id="seeker-label">I'm a job seeker</strong>
+                                    <span class="account-description" id="seeker-description">Discover jobs and build your career.</span>
+                                </span>
+                                <span class="account-indicator" aria-hidden="true"></span>
+                            </span>
+                        </label>
+                        <label class="account-option">
+                            <input class="visually-hidden" type="radio" name="account-type" value="employer" aria-labelledby="recruiter-label" aria-describedby="recruiter-description">
+                            <span class="account-card">
+                                <i class="bi bi-building account-icon" aria-hidden="true"></i>
+                                <span>
+                                    <strong id="recruiter-label">I'm a recruiter</strong>
+                                    <span class="account-description" id="recruiter-description">Find talent and grow your team.</span>
+                                </span>
+                                <span class="account-indicator" aria-hidden="true"></span>
+                            </span>
+                        </label>
+                    </fieldset>
+                    <button class="signup-continue" type="submit"><span id="signup-continue-label">Continue as a job seeker</span> <span aria-hidden="true">→</span></button>
+                </form>
+
+                <noscript>
+                    <p><a href="job-seeker-register.html">Continue as a job seeker</a> or <a href="employer-register.html">continue as a recruiter</a>.</p>
+                </noscript>
+                <p class="signup-login">Already have an account? <a href="login.html">Log in</a></p>
+            </div>
+            <a class="signup-back" href="index.html"><span aria-hidden="true">←</span> Back</a>
+        </section>
+    </main>
 </body>
 </html>

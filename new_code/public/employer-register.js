@@ -3,6 +3,7 @@ const form = document.querySelector("form");
 form.addEventListener("submit", async function (event) {
 
     event.preventDefault();
+    if (form.getAttribute("aria-busy") === "true") return;
 
     const companyName =
         document.querySelector("#companyName").value.trim();
@@ -78,6 +79,7 @@ form.addEventListener("submit", async function (event) {
     };
 
 
+    setRegistrationPending(true);
     try {
 
         const response = await fetch("/api/register/employer", {
@@ -114,6 +116,8 @@ form.addEventListener("submit", async function (event) {
 
         alert("Something went wrong. Please try again.");
 
+    } finally {
+        setRegistrationPending(false);
     }
 
 });

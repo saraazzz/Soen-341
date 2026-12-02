@@ -1,0 +1,188 @@
+.my-applications-page .my-applications-banner {
+    margin-bottom: var(--jobs-section-gap);
+}
+
+.my-applications-page .my-applications-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--jobs-space-md);
+    margin-bottom: var(--jobs-section-gap);
+    padding: 10px 16px;
+    border: 1px solid var(--jobs-border);
+    border-radius: 14px;
+    background: #fff;
+    font-size: 0.875rem;
+}
+
+.my-applications-page .my-applications-toolbar label {
+    font-weight: 700;
+}
+
+.my-applications-page .my-applications-toolbar select {
+    min-width: 170px;
+}
+
+.my-applications-page .my-applications-count {
+    padding-inline-start: var(--jobs-space-md);
+    border-inline-start: 1px solid var(--jobs-border);
+    color: var(--jobs-muted);
+}
+
+.my-applications-page .my-applications-count:empty,
+.my-applications-page .my-applications-list:empty {
+    display: none;
+}
+
+.my-applications-page #retry-applications {
+    margin-inline-start: auto;
+}
+
+.my-applications-page .my-applications-list {
+    display: grid;
+    gap: var(--jobs-space-sm);
+}
+
+.my-applications-page .my-application-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.94fr) minmax(0, 1.14fr) minmax(132px, 0.55fr) auto;
+    align-items: center;
+    padding: 14px 16px;
+    border-color: var(--jobs-border);
+    border-radius: 16px;
+    box-shadow: 0 2px 8px #31234d08;
+    transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.my-applications-page .my-application-row:hover {
+    transform: none;
+    border-color: #ded1f3;
+    box-shadow: 0 4px 12px #31234d0d;
+}
+
+.my-applications-page .my-application-row > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.my-applications-page .my-application-row > div + div {
+    padding-inline-start: clamp(10px, 1.3vw, 18px);
+    border-inline-start: 1px solid var(--jobs-border);
+}
+
+.my-applications-page .my-application-row > div:not(:last-child) {
+    padding-inline-end: clamp(10px, 1.3vw, 18px);
+}
+
+.my-applications-page .my-application-identity {
+    display: flex;
+    align-items: center;
+    gap: var(--jobs-space-md);
+}
+
+.my-applications-page .my-application-identity > div {
+    min-width: 0;
+}
+
+.my-applications-page .my-application-identity .jobs-initial {
+    flex: none;
+    background: var(--jobs-lavender);
+}
+
+.my-applications-page .my-application-identity h2 {
+    margin-bottom: var(--jobs-space-xs);
+    font-size: 1.05rem;
+    font-weight: 750;
+}
+
+.my-applications-page .my-application-row p {
+    color: var(--jobs-muted);
+    font-size: 0.85rem;
+    line-height: 1.35;
+}
+
+.my-applications-page :is(.my-application-context, .my-application-submission) p {
+    display: flex;
+    align-items: baseline;
+    gap: var(--jobs-space-sm);
+}
+
+.my-applications-page .my-application-context p + p,
+.my-applications-page .my-application-documents,
+.my-applications-page .my-application-documents p + p {
+    margin-top: var(--jobs-space-xs);
+}
+
+.my-applications-page .my-application-status {
+    display: flex;
+    align-self: stretch;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 0.8rem;
+}
+
+.my-applications-page .my-application-status .status-badge {
+    padding: 3px 9px;
+    font-size: inherit;
+}
+
+.my-applications-page .my-application-documents p {
+    font-size: 0.78rem;
+}
+
+.my-applications-page .my-application-documents a {
+    min-width: 0;
+    color: var(--jobs-hover);
+    text-underline-offset: 2px;
+}
+
+.my-applications-page .my-application-documents i {
+    flex: none;
+}
+
+.my-applications-page .my-application-action {
+    display: flex;
+    align-self: stretch;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+.my-applications-page .applications-state {
+    border: 1px solid var(--jobs-border);
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: none;
+}
+
+.my-applications-page .applications-state.is-empty {
+    padding: 24px 16px;
+    box-shadow: none;
+}
+
+@media (max-width: 740px) {
+    .my-applications-page .my-application-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--jobs-space-md) 0;
+    }
+
+    .my-applications-page .my-application-row > .my-application-submission,
+    .my-applications-page .my-application-row > .my-application-status {
+        padding-inline-start: 0;
+        border-inline-start: 0;
+    }
+
+    .my-applications-page .my-application-submission {
+        grid-column: 1 / -1;
+    }
+
+    .my-applications-page .my-application-status {
+        justify-content: flex-start;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .my-applications-page .my-application-row {
+        transition: none;
+    }
+}

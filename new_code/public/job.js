@@ -1,5 +1,7 @@
 const jobDetail = document.getElementById("job-detail");
+const jobActions = document.getElementById("job-actions");
 const applyJobLink = document.getElementById("apply-job-link");
+const alreadyAppliedButton = document.getElementById("job-already-applied");
 const jobFeedbackBtn = document.getElementById("job-feedback-btn");
 const jobFeedbackPanel = document.getElementById("job-feedback-panel");
 const confirmation = document.getElementById("confirmation");
@@ -13,31 +15,51 @@ function showPageMessage(message) {
     pageMessage.textContent = message;
 }
 
-function showConfirmation(heading, status, resumeNote) {
+function showConfirmation(status) {
+    const badge = document.createElement("span");
+    badge.className = "status-badge";
+    if (APPLICATION_STATUSES.includes(status)) badge.classList.add(statusClass(status));
+    badge.textContent = status || "Status unavailable";
+    document.getElementById("job-application-status").replaceChildren(badge);
+    confirmation.dataset.status = status || "";
     confirmation.hidden = false;
-    confirmation.innerHTML = `
-        <h2>${escapeHtml(heading)}</h2>
-        <p>Status: ${statusBadge(status)}</p>
-        ${resumeNote ? `<p>${escapeHtml(resumeNote)}</p>` : ""}
-        <p><a href="my-applications.html">View my applications</a></p>
-    `;
+    alreadyAppliedButton.hidden = false;
+    jobActions.hidden = false;
 }
 
 function renderJob(job) {
     document.title = `${job.title} | CareerConnect`;
+    const company = job.company_name || "Company";
+    const location = job.location || "Location not listed";
+    const type = job.job_type || "Job type not listed";
+    const posted = formatDate(job.created_at);
+    const fields = {
+        "job-title": job.title,
+        "job-company": company,
+        "job-location": location,
+        "job-type": type,
+        "job-banner-company": company,
+        "job-banner-location": location,
+        "job-banner-type": type,
+        "job-company-initial": Array.from(company.trim())[0]?.toUpperCase() || "?",
+        "job-posted": posted
+    };
+    for (const [id, value] of Object.entries(fields)) document.getElementById(id).textContent = value;
+    document.getElementById("job-posted-row").hidden = !posted;
+
+    const description = document.getElementById("job-description");
+    const headings = /^(about the company|about the role|responsibilities|qualifications|requirements|benefits):?$/i;
+    description.replaceChildren();
+    for (const line of String(job.description || "No description provided.").split(/(\r\n|\r|\n)/)) {
+        if (headings.test(line.trim())) {
+            const heading = document.createElement("strong");
+            heading.textContent = line;
+            description.append(heading);
+        } else {
+            description.append(line);
+        }
+    }
     jobDetail.hidden = false;
-
-    const jobTitleEl = document.getElementById("job-title");
-    const jobLocationEl = document.getElementById("job-location");
-    const jobTypeEl = document.getElementById("job-type");
-    const jobCompanyEl = document.getElementById("job-company");
-    const jobDescEl = document.getElementById("job-description");
-
-    if (jobTitleEl) jobTitleEl.textContent = job.title;
-    if (jobLocationEl) jobLocationEl.textContent = job.location || "Location not listed";
-    if (jobTypeEl) jobTypeEl.textContent = job.job_type || "Job type not listed";
-    if (jobCompanyEl) jobCompanyEl.textContent = job.company_name || "Company";
-    if (jobDescEl) jobDescEl.textContent = job.description || "No description provided.";
 }
 
 // Stage 3A: Retry loading without submitting an application or altering the note.
@@ -52,7 +74,11 @@ async function loadJob() {
     jobLoading = true;
     retryJob.hidden = true;
     retryJob.disabled = true;
-    if (applyJobLink) applyJobLink.hidden = true;
+    currentJob = null;
+    applyJobLink.hidden = true;
+    alreadyAppliedButton.hidden = true;
+    jobFeedbackBtn.hidden = true;
+    jobActions.hidden = true;
     confirmation.hidden = true;
     jobDetail.hidden = true;
     jobDetail.setAttribute('aria-busy', 'true');
@@ -90,7 +116,7 @@ async function loadJob() {
             return;
         }
         if (job.alreadyApplied) {
-            showConfirmation('You have already applied to this job.', job.applicationStatus || 'Applied');
+            showConfirmation(job.applicationStatus);
             return;
         }
         if (job.status !== 'open') {
@@ -106,13 +132,10 @@ async function loadJob() {
             return;
         }
         currentJob = job;
-        if (applyJobLink) {
-            applyJobLink.href = `apply.html?id=${jobId}`;
-            applyJobLink.hidden = false;
-        }
-        if (jobFeedbackBtn) {
-            jobFeedbackBtn.hidden = false;
-        }
+        applyJobLink.href = `apply.html?id=${jobId}`;
+        applyJobLink.hidden = false;
+        jobFeedbackBtn.hidden = false;
+        jobActions.hidden = false;
     } catch (error) {
         console.error('Job detail error:', error);
         showPageMessage('Could not load that job. Please try again.');
@@ -147,7 +170,7 @@ function renderJobFeedback(f) {
 
 if (jobFeedbackBtn && jobFeedbackPanel) {
     jobFeedbackBtn.addEventListener('click', async () => {
-        if (!currentJob) return;
+        if (!currentJob || jobFeedbackBtn.disabled) return;
         const jobPosting = [
             `Job title: ${currentJob.title || 'Not provided'}`,
             `Company: ${currentJob.company_name || 'Not provided'}`,

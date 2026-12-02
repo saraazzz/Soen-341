@@ -1,73 +1,102 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>AI job matches</title>
-        <link rel="icon" type="image/png" href="images/tab-logo.png">
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-        <link rel="stylesheet" href="nav-bar.css">
-        <script src="nav-bar.js" defer></script>
-        <link rel="stylesheet" href="profile.css">
-        <link rel="stylesheet" href="applications.css">
-        <link rel="stylesheet" href="job-matches.css">
-    </head>
-    <body class="nav-collapsed job-matches-page">
-        <div id="navbar-container"></div>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI job matches | CareerConnect</title>
+    <link rel="icon" type="image/png" href="images/tab-logo.png">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="nav-bar.css">
+    <link rel="stylesheet" href="jobs-filter.css">
+    <link rel="stylesheet" href="job-details.css">
+    <link rel="stylesheet" href="auth.css">
+    <link rel="stylesheet" href="job-matches.css">
+    <script src="nav-bar.js" defer></script>
+</head>
+<body class="nav-collapsed jobs-page job-matches-page">
+    <div id="navbar-container"></div>
 
-        <section>
-            <span class="header">
-                <p><b>AI job matches</b></p>
-            </span>
-            <p class="match-intro match-callout">
-                <i class="bi bi-stars" aria-hidden="true"></i>
-                <span>Recommendations compare your skills, experience, education, and preferences with open postings you have not applied to.</span>
-            </p>
+    <main class="jobs-workspace">
+        <header class="jobs-intro">
+            <h1>AI job matches</h1>
+            <p>Recommendations compare your skills, experience, education, and preferences with open postings you have not applied to.</p>
+        </header>
 
-            <form id="match-form" class="match-form page-width">
-                <p id="profile-note" class="match-note match-callout">
-                    <i class="bi bi-person-vcard" aria-hidden="true"></i>
-                    <span id="profile-note-text">Loading your profile...</span>
-                </p>
-                <div id="skill-list" class="match-skills"></div>
-                <p><a href="Profile.html">Edit skills and resume on your profile</a></p>
-
-                <label for="education">Education</label>
-                <textarea id="education" name="education" maxlength="4000" placeholder="Degree, school, or courses"></textarea>
-
-                <label for="experience">Experience</label>
-                <textarea id="experience" name="experience" maxlength="8000" placeholder="Roles, projects, or co-op work"></textarea>
-
-                <label for="preferred-job-type">Preferred job type</label>
-                <select id="preferred-job-type" name="preferredJobType">
-                    <option value="">No preference</option>
-                    <option value="Full-time">Full-time</option>
-                    <option value="Part-time">Part-time</option>
-                    <option value="Contract">Contract</option>
-                    <option value="Internship">Internship</option>
-                </select>
-
-                <label for="preferred-location">Preferred location</label>
-                <input id="preferred-location" name="preferredLocation" type="text" maxlength="255" placeholder="Montreal, remote, or no preference">
-
-                <label for="preferred-category">Preferred category</label>
-                <input id="preferred-category" name="preferredCategory" type="text" maxlength="100" placeholder="Software, data, design">
-
-                <label for="preferences-note">Other preferences</label>
-                <textarea id="preferences-note" name="preferencesNote" maxlength="2000" placeholder="Schedule, industry, or work style"></textarea>
-
-                <button id="recommend-btn" type="submit">Recommend jobs</button>
-            </form>
-
-            <p id="match-message" class="page-message page-width match-callout" role="status" hidden>
-                <i class="bi bi-chat-left-text" aria-hidden="true"></i>
-                <span id="match-message-text"></span>
-            </p>
-            <button id="retry-matches" type="button" class="apply-button" hidden>Try again</button>
-            <div id="match-results" class="page-width match-results" aria-live="polite" aria-busy="false"></div>
+        <section class="jobs-banner match-banner" aria-labelledby="match-banner-heading">
+            <img class="jobs-wave" src="images/dashboard-hero-wave.svg" alt="" width="420" height="180">
+            <p>Tailored to you</p>
+            <h2 id="match-banner-heading">Find your best-fit opportunities.</h2>
+            <div class="match-banner-copy">Personalized job recommendations based on your profile, skills, and preferences.</div>
+            <span class="match-banner-icon" aria-hidden="true"><i class="bi bi-stars"></i></span>
         </section>
 
-        <script src="applications-common.js"></script>
-        <script src="job-matches.js"></script>
-    </body>
+        <div class="match-profile-grid">
+            <section id="profile-note" class="match-profile-card" aria-labelledby="profile-note-text">
+                <span class="match-profile-icon" aria-hidden="true"><i class="bi bi-person-vcard"></i></span>
+                <div>
+                    <h2 id="profile-note-text">Loading your profile…</h2>
+                    <p id="profile-note-detail" hidden></p>
+                </div>
+            </section>
+            <section class="match-profile-card match-skills-card" aria-labelledby="skill-heading">
+                <span class="match-profile-icon" aria-hidden="true"><i class="bi bi-person-fill"></i></span>
+                <div>
+                    <h2 id="skill-heading">Saved skills</h2>
+                    <p id="skill-detail" hidden></p>
+                    <div id="skill-list" class="match-skills"></div>
+                    <a class="jobs-secondary match-profile-link" href="Profile.html">Update profile <span aria-hidden="true">→</span></a>
+                </div>
+            </section>
+        </div>
+
+        <form id="match-form" class="match-form job-details-card" aria-labelledby="match-preferences-heading" aria-describedby="match-message-text">
+            <h2 id="match-preferences-heading"><span aria-hidden="true"><i class="bi bi-sliders"></i></span> Your preferences</h2>
+            <div class="match-fields">
+                <div class="auth-field">
+                    <label for="education">Education</label>
+                    <textarea id="education" name="education" maxlength="4000" placeholder="Degree, school, or courses"></textarea>
+                </div>
+                <div class="auth-field">
+                    <label for="experience">Experience</label>
+                    <textarea id="experience" name="experience" maxlength="8000" placeholder="Roles, projects, or co-op work"></textarea>
+                </div>
+                <div class="auth-field">
+                    <label for="preferred-job-type">Preferred job type</label>
+                    <select id="preferred-job-type" name="preferredJobType">
+                        <option value="">No preference</option>
+                        <option value="Full-time">Full-time</option>
+                        <option value="Part-time">Part-time</option>
+                        <option value="Contract">Contract</option>
+                        <option value="Internship">Internship</option>
+                    </select>
+                </div>
+                <div class="auth-field">
+                    <label for="preferred-location">Preferred location</label>
+                    <input id="preferred-location" name="preferredLocation" type="text" maxlength="255" placeholder="Montreal, remote, or no preference">
+                </div>
+                <div class="auth-field">
+                    <label for="preferred-category">Preferred category</label>
+                    <input id="preferred-category" name="preferredCategory" type="text" maxlength="100" placeholder="Software, data, design">
+                </div>
+                <div class="auth-field">
+                    <label for="preferences-note">Other preferences</label>
+                    <textarea id="preferences-note" name="preferencesNote" maxlength="2000" placeholder="Schedule, industry, or work style"></textarea>
+                </div>
+            </div>
+            <button id="recommend-btn" class="jobs-primary" type="submit" disabled>
+                <span id="recommend-label">Recommend jobs</span> <span aria-hidden="true">→</span>
+            </button>
+        </form>
+
+        <p id="match-message" class="match-callout" role="status" hidden>
+            <i class="bi bi-chat-left-text" aria-hidden="true"></i>
+            <span id="match-message-text"></span>
+        </p>
+        <button id="retry-matches" type="button" class="jobs-secondary" hidden>Try again</button>
+        <div id="match-results" class="match-results" aria-live="polite" aria-busy="false"></div>
+    </main>
+
+    <script src="applications-common.js"></script>
+    <script src="job-matches.js"></script>
+</body>
 </html>

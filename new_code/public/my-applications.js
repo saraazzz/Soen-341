@@ -1,5 +1,6 @@
 // Stage 3B: Keep a local copy for status filtering; no extra database requests on filter changes.
 const applicationsList = document.getElementById('applications-list');
+const applicationsCount = document.getElementById('applications-count');
 const applicationsMessage = document.getElementById('applications-message');
 const applicationsState = document.getElementById('applications-state');
 const applicationsBrowse = document.getElementById('applications-browse');
@@ -20,6 +21,7 @@ function showApplicationsMessage(text) {
 
 function renderApplications() {
     const visible = records.filter(record => !statusFilter.value || record.status === statusFilter.value);
+    applicationsCount.textContent = `${visible.length} application${visible.length === 1 ? '' : 's'}`;
     applicationsList.innerHTML = '';
     if (!visible.length) {
         showApplicationsMessage(records.length ? 'No applications match this status.' : 'You have not applied to any jobs yet.');
@@ -34,18 +36,34 @@ function renderApplications() {
             ? `/${String(application.cover_letter_path).split("/").map(encodeURIComponent).join("/")}`
             : "";
 
+        const company = application.company_name || "Company";
+        const initial = Array.from(String(company).trim())[0]?.toUpperCase() || "?";
+
         return `
-            <article class="application-card">
-                <h2>${escapeHtml(application.title)}</h2>
-                <p class="application-meta">${escapeHtml(application.company_name || "Company")}</p>
-                ${application.recruiter_name ? `<p class="application-meta">Recruiter: ${escapeHtml(application.recruiter_name)}</p>` : ""}
-                <p class="application-meta">${escapeHtml(application.location || "Location not listed")}</p>
-                <p class="application-meta">Applied ${escapeHtml(formatDate(application.applied_at))}</p>
-                <p>${APPLICATION_STATUSES.includes(application.status) ? statusBadge(application.status) : escapeHtml(application.status || "Unavailable")}</p>
-                ${resumeUrl ? `<p class="application-meta"><a href="${escapeHtml(resumeUrl)}" target="_blank" rel="noopener noreferrer">View attached resume (${escapeHtml(resumeDisplayName(application.resume_path))})</a></p>` : ""}
-                ${coverLetterUrl ? `<p class="application-meta"><a href="${escapeHtml(coverLetterUrl)}" target="_blank" rel="noopener noreferrer">View additional document (${escapeHtml(resumeDisplayName(application.cover_letter_path))})</a></p>` : ""}
-                <p class="application-meta">${application.has_submitted_resume ? "Resume: " + escapeHtml(application.submitted_resume_original_name || "Submitted resume") : "No resume submitted"}</p>
-                <p><a href="application.html?id=${encodeURIComponent(application.id)}">View details</a></p>
+            <article class="application-card my-application-row">
+                <div class="my-application-identity">
+                    <span class="jobs-initial" aria-hidden="true">${escapeHtml(initial)}</span>
+                    <div>
+                        <h2>${escapeHtml(application.title)}</h2>
+                        <p>${escapeHtml(company)}</p>
+                    </div>
+                </div>
+                <div class="my-application-context">
+                    ${application.recruiter_name ? `<p><i class="bi bi-briefcase" aria-hidden="true"></i><span>Recruiter: ${escapeHtml(application.recruiter_name)}</span></p>` : ""}
+                    <p><i class="bi bi-geo-alt" aria-hidden="true"></i><span>${escapeHtml(application.location || "Location not listed")}</span></p>
+                </div>
+                <div class="my-application-submission">
+                    <p><i class="bi bi-calendar3" aria-hidden="true"></i><span>Applied ${escapeHtml(formatDate(application.applied_at))}</span></p>
+                    <div class="my-application-documents">
+                        ${resumeUrl ? `<p><i class="bi bi-file-earmark-text" aria-hidden="true"></i><a href="${escapeHtml(resumeUrl)}" target="_blank" rel="noopener noreferrer">View attached resume (${escapeHtml(resumeDisplayName(application.resume_path))})</a></p>` : ""}
+                        ${coverLetterUrl ? `<p><i class="bi bi-file-earmark-text" aria-hidden="true"></i><a href="${escapeHtml(coverLetterUrl)}" target="_blank" rel="noopener noreferrer">View additional document (${escapeHtml(resumeDisplayName(application.cover_letter_path))})</a></p>` : ""}
+                        <p><i class="bi bi-file-earmark" aria-hidden="true"></i><span>${application.has_submitted_resume ? "Resume: " + escapeHtml(application.submitted_resume_original_name || "Submitted resume") : "No resume submitted"}</span></p>
+                    </div>
+                </div>
+                <div class="my-application-status">${APPLICATION_STATUSES.includes(application.status) ? statusBadge(application.status) : escapeHtml(application.status || "Unavailable")}</div>
+                <div class="my-application-action">
+                    <a class="jobs-secondary" href="application.html?id=${encodeURIComponent(application.id)}">View details <span aria-hidden="true">→</span></a>
+                </div>
             </article>
         `;
     }).join("");
@@ -58,6 +76,7 @@ async function loadApplications() {
     retryList.hidden = true;
     retryList.disabled = true;
     records = [];
+    applicationsCount.textContent = '';
     applicationsList.innerHTML = '';
     applicationsList.setAttribute('aria-busy', 'true');
     showApplicationsMessage('Checking your account and loading applications...');
