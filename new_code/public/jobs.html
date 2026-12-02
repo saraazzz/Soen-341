@@ -1,98 +1,119 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Jobs</title>
-        <link rel="icon" type="image/png" href="images/tab-logo.png">
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-        <link rel="stylesheet" href="nav-bar.css">
-        <script src="nav-bar.js" defer></script>
-        <link rel="stylesheet" href="profile.css">
-        <link rel="stylesheet" href="applications.css">
-        <link rel="stylesheet" href="jobs-filter.css">
-    </head>
-    <body class="nav-collapsed">
-        <div id="navbar-container"></div>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jobs | CareerConnect</title>
+    <link rel="icon" type="image/png" href="images/tab-logo.png">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="nav-bar.css">
+    <link rel="stylesheet" href="jobs-filter.css">
+    <script src="nav-bar.js" defer></script>
+</head>
+<body class="nav-collapsed jobs-page">
+    <div id="navbar-container"></div>
+    <main class="jobs-workspace">
+        <header class="jobs-intro">
+            <h1>Your next big move.</h1>
+            <p>Explore a world of new possibilities.</p>
+        </header>
 
-        <section>
-            <span class="header">
-                <p><b>Jobs</b></p>
-            </span>
-            <p>Find the right opportunity for you.</p>
-            <p><a class="jobs-match-link" href="job-matches.html">Get AI job matches</a> from your skills, experience, education, and preferences.</p>
-
-            <div class="filter-section-wrapper page-width">
-                <!-- Search Form -->
-                <form id="search-form" class="search-form">
-                    <label class="visually-hidden" for="search-input">Search jobs</label>
-                    <div class="search-input-wrapper">
-                        <i class="bi bi-search"></i>
-                        <input id="search-input" type="search" placeholder="Search by title, company, or location">
-                    </div>
-                </form>
-
-                <!-- Filter Chips Grid -->
-                <div class="filter-chips-grid">
-                    <!-- Location Filter -->
-                    <select id="filter-location" class="filter-chip-select" aria-label="Filter by location">
-                        <option value="">All locations</option>
-                    </select>
-
-                    <!-- Job Type Filter -->
-                    <select id="filter-type" class="filter-chip-select" aria-label="Filter by employment type">
-                        <option value="">All employment types</option>
-                        <option value="Full-time">Full-time</option>
-                        <option value="Part-time">Part-time</option>
-                        <option value="Contract">Contract</option>
-                        <option value="Internship">Internship</option>
-                        <option value="Hybrid">Hybrid</option>
-                    </select>
-
-                    <!-- Category Filter -->
-                    <select id="filter-category" class="filter-chip-select" aria-label="Filter by category">
-                        <option value="">All categories</option>
-                    </select>
-
-                    <!-- Company Filter -->
-                    <select id="filter-company" class="filter-chip-select" aria-label="Filter by company">
-                        <option value="">All companies</option>
-                    </select>
-
-                    <!-- Date Posted Filter -->
-                    <select id="filter-date" class="filter-chip-select" aria-label="Filter by date posted">
-                        <option value="">Any time</option>
-                        <option value="1">Past 24 hours</option>
-                        <option value="7">Past week</option>
-                        <option value="30">Past month</option>
-                    </select>
-                </div>
-
-                <!-- Filter Action & Status Bar -->
-                <div class="filter-actions-row">
-                    <button id="apply-filters-btn" type="button" class="apply-filters-btn">Apply filters</button>
-                    <button id="load-online-btn" type="button" class="score-cv-btn"><i class="bi bi-globe"></i> Load online jobs</button>
-                    <button id="score-cv-btn" type="button" class="score-cv-btn"><i class="bi bi-stars"></i> Score jobs against my CV</button>
-                    <select id="sort-jobs" class="filter-chip-select" style="width:auto;min-width:125px;flex:0 0 auto;" aria-label="Sort jobs">
-                        <option value="newest">Newest</option>
-                        <option value="best-match">Best match</option>
-                    </select>
-                </div>
-                <p id="cv-score-status" class="cv-score-status" role="status" hidden></p>
-
-                <div class="filter-status-bar">
-                    <span id="matching-jobs-count" class="matching-jobs-count"></span>
-                    <button id="clear-filters-btn" type="button" class="clear-filters-btn" hidden>Clear filters</button>
-                </div>
-            </div>
-
-            <!-- Stage 3A: Announce loading and allow retrying the last submitted search. -->
-            <div id="jobs-list" class="page-width job-list" aria-busy="false"></div>
-            <p id="jobs-message" class="page-message page-width" role="status" hidden></p>
-            <button id="retry-jobs" type="button" class="apply-button" hidden>Retry search</button>
+        <section class="jobs-banner" aria-labelledby="jobs-banner-heading">
+            <img class="jobs-wave" src="images/dashboard-hero-wave.svg" alt="" width="420" height="180">
+            <p>Discover what's possible</p>
+            <h2 id="jobs-banner-heading">Great opportunities are waiting.</h2>
+            <form id="search-form" class="jobs-search" role="search">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input id="search-input" type="search" aria-label="Search jobs" placeholder="Search by title, company, or location">
+            </form>
         </section>
 
-        <script src="applications-common.js"></script>
-        <script src="jobs.js"></script>
-    </body>
+        <div class="jobs-ai-strip">
+            <p><i class="bi bi-stars" aria-hidden="true"></i> Not sure where to start? Find jobs matched to your profile.</p>
+            <a href="job-matches.html">Get AI matches <span aria-hidden="true">→</span></a>
+            <span class="jobs-help" tabindex="0" role="img" aria-label="About AI matches" aria-describedby="jobs-ai-help">
+                <i class="bi bi-question-circle" aria-hidden="true"></i>
+                <span id="jobs-ai-help" role="tooltip">Discover personalized opportunities based on your skills, experience, education, and preferences.</span>
+            </span>
+        </div>
+
+        <div class="jobs-filters" role="group" aria-label="Job filters">
+            <select id="filter-location" class="filter-chip-select" aria-label="Filter by location">
+                <option value="">Location</option>
+            </select>
+
+            <select id="filter-type" class="filter-chip-select" aria-label="Filter by employment type">
+                <option value="">Employment type</option>
+                <option value="Full-time">Full-time</option>
+                <option value="Part-time">Part-time</option>
+                <option value="Contract">Contract</option>
+                <option value="Internship">Internship</option>
+                <option value="Hybrid">Hybrid</option>
+            </select>
+
+            <select id="filter-category" class="filter-chip-select" aria-label="Filter by category">
+                <option value="">Category</option>
+            </select>
+
+            <select id="filter-company" class="filter-chip-select" aria-label="Filter by company">
+                <option value="">Company</option>
+            </select>
+
+            <select id="filter-date" class="filter-chip-select" aria-label="Filter by date posted">
+                <option value="">Posting date</option>
+                <option value="1">Past 24 hours</option>
+                <option value="7">Past week</option>
+                <option value="30">Past month</option>
+            </select>
+            <button id="apply-filters-btn" class="jobs-primary" type="button"><i class="bi bi-funnel" aria-hidden="true"></i> Apply filters</button>
+        </div>
+
+        <div id="active-filters" class="jobs-active-filters" hidden>
+            <strong>Active filters:</strong>
+            <div id="active-filter-chips"></div>
+            <button id="clear-filters-btn" type="button">Clear all</button>
+        </div>
+
+        <section aria-labelledby="jobs-results-heading">
+            <div class="jobs-results-header">
+                <h2 id="jobs-results-heading">Explore jobs <span id="matching-jobs-count" role="status"></span></h2>
+                <div class="jobs-actions">
+                    <button id="load-online-btn" class="jobs-secondary" type="button"><i class="bi bi-globe" aria-hidden="true"></i> Load online jobs</button>
+                    <div class="jobs-score-action">
+                        <button id="score-cv-btn" class="jobs-secondary" type="button">
+                            <i class="bi bi-stars jobs-score-icon" aria-hidden="true"></i>
+                            <span class="jobs-score-spinner" aria-hidden="true" hidden></span>
+                            <span class="jobs-score-label">Score jobs against my CV</span>
+                        </button>
+                        <span class="jobs-help" tabindex="0" role="img" aria-label="About CV scoring" aria-describedby="cv-score-help">
+                            <i class="bi bi-question-circle" aria-hidden="true"></i>
+                            <span id="cv-score-help" role="tooltip">Evaluate how closely each job matches the skills, experience, and qualifications in your CV.</span>
+                        </span>
+                    </div>
+                    <label for="sort-jobs">Sort by:
+                        <select id="sort-jobs">
+                            <option value="newest">Newest</option>
+                            <option value="best-match">Best match</option>
+                        </select>
+                    </label>
+                </div>
+            </div>
+            <p id="online-jobs-status" class="jobs-action-status" role="status"></p>
+            <p id="cv-score-status" class="jobs-action-status" role="status">
+                <i id="cv-score-check" class="bi bi-check-circle-fill" aria-hidden="true" hidden></i>
+                <span id="cv-score-message"></span>
+            </p>
+            <div id="jobs-list" class="jobs-grid" aria-busy="false"></div>
+            <div id="jobs-state" class="jobs-state" hidden>
+                <i id="jobs-empty-icon" class="bi bi-search" aria-hidden="true" hidden></i>
+                <p id="jobs-message" role="status"></p>
+                <p id="jobs-empty-help" hidden>Try adjusting your search or clearing a filter.</p>
+                <button id="retry-jobs" class="jobs-primary" type="button" hidden>Retry search</button>
+            </div>
+        </section>
+    </main>
+
+    <script src="applications-common.js"></script>
+    <script src="jobs.js"></script>
+</body>
 </html>

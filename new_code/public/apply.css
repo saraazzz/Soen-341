@@ -1,0 +1,171 @@
+.application-workspace {
+    --auth-label: #392d4b;
+    --auth-ink: var(--jobs-ink);
+    --auth-border: var(--jobs-border);
+    --auth-focus: #8b5cf6;
+}
+
+.application-page .job-details-banner {
+    min-height: 126px;
+}
+
+.application-page .job-details-banner-meta {
+    color: #f3effe;
+    line-height: 1.5;
+}
+
+.application-page .apply-form {
+    margin-top: var(--jobs-section-gap);
+    padding: clamp(16px, 2vw, 24px);
+    border-color: var(--jobs-border);
+    border-radius: 16px;
+}
+
+.application-page .apply-form h2 {
+    margin-bottom: var(--jobs-section-gap);
+}
+
+.application-page .application-details {
+    margin-bottom: var(--jobs-section-gap);
+    padding: 0;
+    border: 0;
+}
+
+.application-page .application-details legend {
+    margin-bottom: 12px;
+    padding: 0;
+    color: var(--jobs-ink);
+    font-size: 1rem;
+}
+
+.application-page .apply-form label {
+    margin-bottom: 5px;
+    color: var(--auth-label);
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.application-page .apply-form select {
+    padding: 0 36px 0 12px;
+    min-height: 46px;
+    border-color: var(--auth-border);
+    border-radius: 9px;
+    font: inherit;
+}
+
+.application-page .apply-form textarea {
+    min-height: 88px;
+    padding: 10px 12px;
+    border-color: var(--auth-border);
+    border-radius: 9px;
+    color: var(--auth-ink);
+}
+
+.application-page .apply-form :is(input:not([type="file"]), select, textarea):hover:not(:focus) {
+    border-color: #b7a8ce;
+}
+
+.application-page .apply-form :is(select, textarea):focus {
+    border-color: var(--auth-focus);
+    outline: 3px solid #8b5cf638;
+    outline-offset: 0;
+}
+
+.application-page .apply-form textarea::placeholder {
+    color: #786c87;
+}
+
+.application-page .application-note,
+.application-page .additional-document {
+    margin-bottom: var(--jobs-section-gap);
+}
+
+.application-page .resume-section {
+    padding-block: var(--jobs-section-gap);
+    border-top: 1px solid var(--jobs-border);
+}
+
+.application-page .resume-options {
+    margin-bottom: 0;
+}
+
+.application-page .resume-option {
+    border: 1px solid #d9cbf2;
+    border-radius: 10px;
+    color: var(--jobs-ink);
+}
+
+.application-page .resume-option[aria-pressed="true"] {
+    border-color: var(--jobs-purple);
+    background: var(--jobs-lavender);
+    box-shadow: 0 0 0 1px var(--jobs-purple);
+}
+
+.application-page .resume-option:hover {
+    border-color: var(--jobs-purple);
+    background: var(--jobs-lavender);
+}
+
+.application-page .resume-section:has(#resume-file:focus-visible) #resume-option-upload,
+.application-page .additional-document:has(#cover-letter-file:focus-visible) #cover-letter-button {
+    outline: 2.5px solid #8b5cf6;
+    outline-offset: 2px;
+}
+
+.application-page .resume-option-body,
+.application-page .resume-option-text {
+    min-width: 0;
+}
+
+.application-page .resume-option-body > i {
+    color: var(--jobs-purple);
+}
+
+.application-page :is(.resume-file-name, .resume-chosen-name) {
+    overflow-wrap: anywhere;
+}
+
+.application-page :is(.resume-file-name, .application-file-hint, .resume-hint, .application-requirement, .salary-range > span) {
+    color: var(--jobs-muted);
+    font-size: 0.875rem;
+}
+
+.application-page .application-requirement {
+    font-weight: 400;
+}
+
+.application-page :is(.resume-upload-row, .resume-hint) {
+    margin-top: var(--jobs-space-sm);
+}
+
+.application-page :is(.resume-hint, .confirmation) a {
+    color: var(--jobs-hover);
+}
+
+.application-page .form-error {
+    margin: 0 0 var(--jobs-space-md);
+    padding: 9px 12px;
+    border: 1px solid #f8c9d3;
+    border-radius: 10px;
+    background: #fce9eb;
+    color: #991b1b;
+}
+
+.application-page .confirmation {
+    border-color: #bcebd3;
+    background: #dff7ea;
+}
+
+.application-page .confirmation h2 {
+    color: #166534;
+}
+
+.application-page .confirmation p + p {
+    margin-top: var(--jobs-space-sm);
+}
+
+.application-page .jobs-primary:disabled {
+    background: var(--jobs-purple);
+    opacity: 0.66;
+    cursor: wait;
+}

@@ -146,6 +146,9 @@
 
     function renderSeekerTopbarHtml(currentFile) {
         const pageTitle = getPageTitle(currentFile);
+        const parentBreadcrumb = currentFile.toLowerCase() === "job.html"
+            ? '<a href="jobs.html">Jobs</a><span class="seeker-breadcrumb-sep" aria-hidden="true">/</span>'
+            : "";
         return `
         <header class="top-header seeker-topbar">
             <div class="seeker-topbar-left">
@@ -155,6 +158,7 @@
                 <nav class="seeker-breadcrumb" aria-label="Breadcrumb">
                     <span>My workspace</span>
                     <span class="seeker-breadcrumb-sep" aria-hidden="true">/</span>
+                    ${parentBreadcrumb}
                     <strong>${pageTitle}</strong>
                 </nav>
             </div>
