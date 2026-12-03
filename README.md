@@ -37,6 +37,9 @@ MySQL
 Testing: 
 Node.js, Supertest, Jest, ESLint 
 
+Deployment:
+Vercel, TiDB Cloud, and Cloudflare R2
+
 
 ## Setup Instructions
 
@@ -71,54 +74,62 @@ AI-based features:
 
 ## Project Directory Tree
 
+
 ## Project Structure
+
 ```text
-CareerConnect/
-│
-├── AI_Log/                           # Team AI usage records per sprint
-│   ├── Angelina/
-│   ├── Ayza/
-│   ├── Elfy/
-│   ├── Minatta/
-│   ├── Sara/
-│   └── Tasneem/
-│
-├── new_code/                         # Main application source code
-│   │
-│   ├── public/                       # Frontend client-side files
-│   │   ├── index.html                # Welcome / landing page
-│   │   ├── login.html & login.js     # User authentication
-│   │   ├── register.html             # Role selection (Seeker vs Employer)
-│   │   │
-│   │   │── [ Job Seeker Pages ]
-│   │   ├── Dashboard.html & .js      # Applications overview & status counts
-│   │   ├── jobs.html & jobs.js       # Browse & filter open roles
-│   │   ├── job.html & job.js         # Job details & application form
-│   │   ├── my-applications.html      # Application tracker
-│   │   ├── Profile.html              # Seeker profile & resume
-│   │   │
-│   │   │── [ Employer Pages ]
-│   │   ├── Employer_Dashboard.html   # Employer overview
-│   │   ├── employer-post-job.html    # Create job postings
-│   │   ├── employer-applicants.html  # Review candidate submissions
-│   │   ├── Employer_Profile.html     # Company profile
-│   │   │
-│   │   └── [ Stylesheets ]
-│   │       ├── nav-bar.css           # Navigation & header layout
-│   │       ├── job.css               # Ashby two-column layout
-│   │       ├── jobs-filter.css       # Dynamic search & filter chips
-│   │       └── style.css             # Global base styling
-│   │
-│   ├── server/                       # Backend Node.js / Express application
-│   │   ├── server.js                 # API endpoints & authentication sessions
-│   │   ├── db.js                     # MySQL connection setup
-│   │   └── routes/                   # Modular API route controllers
-│   │
-│   ├── database.sql                  # MySQL database schema & tables
-│   ├── package.json                  # Node dependencies (express, mysql2, bcrypt)
-│   └── DATABASE_SETUP.md             # Local environment instructions
-│
-├── README.md                         # Project overview and setup guide
-├── Sprint planning.md                # Sprint backlog and deliverables
-└── Team Process.md                   # Agile team conventions
+Soen-341/
+├── .github/
+│   └── workflows/
+│       └── careerconnect.yml    # Continuous integration workflow
+├── AI_Log/                     # AI usage records
+├── Contribution_Logs/          # Team contribution records
+├── minutes/                    # Meeting minutes
+├── README.md                   # Project overview and setup guide
+└── new_code/                   # CareerConnect application
+    ├── public/                 # Frontend HTML, CSS, and JavaScript
+    │   ├── index.html           # Public landing page
+    │   ├── login.html           # Login
+    │   ├── register.html        # Account type selection
+    │   ├── job-seeker-register.html
+    │   ├── employer-register.html
+    │   ├── Dashboard.html       # Job seeker dashboard
+    │   ├── jobs.html            # Job search and listings
+    │   ├── job.html             # Job details
+    │   ├── apply.html           # Job application form
+    │   ├── job-matches.html     # AI job recommendations
+    │   ├── my-applications.html
+    │   ├── application.html    # Application details
+    │   ├── Profile.html
+    │   ├── Edit_Profile.html
+    │   ├── Employer_Dashboard.html
+    │   ├── Employer_Profile.html
+    │   ├── Employer_Edit_Profile.html
+    │   ├── employer-post-job.html
+    │   ├── employer-applicants.html
+    │   ├── settings.html
+    │   ├── nav-bar.js          # Shared role-based navigation
+    │   ├── notifications.js   # Shared notifications interface
+    │   ├── images/            # Logos, artwork, and other assets
+    │   └── resume-builder/    # Résumé editor, templates, preview, and PDF export
+    ├── server/                # Express backend
+    │   ├── server.js          # Server entry point and main API routes
+    │   ├── db.js              # MySQL connection pool
+    │   ├── routes/            # Profile storage, résumés, AI feedback, and job matching
+    │   └── ai/                # Gemini integration, résumé reading, and validation
+    ├── database.sql           # Base MySQL schema
+    ├── migrations/            # Incremental database schema changes
+    ├── private/               # Private storage directory
+    ├── deployment/            # Deployment database setup
+    ├── scripts/               # Setup and verification utilities
+    ├── evaluation/            # AI evaluation cases and scripts
+    ├── test/                  # Node.js test suites
+    ├── tests/                 # Jest test suites
+    ├── .env.example           # Environment configuration template
+    ├── package.json           # Dependencies and npm scripts
+    ├── package-lock.json      # Locked dependency versions
+    ├── vercel.json            # Vercel configuration
+    ├── DATABASE_SETUP.md      # Local database setup
+    └── DEPLOYMENT.md          # Deployment guide
 ```
+
