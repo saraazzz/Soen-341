@@ -155,7 +155,7 @@ Responsible Person: Ariane
 
 --> Task 4.2: Checking the wiki against the presentation checklist and redrafting it
 
-Purpose of AI Use: Tool: Claude (claude.ai, December 2). Documentation review and drafting.
+Purpose of AI Use: Tool: Claude. Documentation review and drafting.
 Chat Link or Prompt/Response: Prompts: I pasted the wiki text with no question and attached a screenshot of section 4 of the presentation checklist, then wrote "redraft it please".
 AI-Suggested Content: The AI found the wiki pages well covered and listed gaps: repository structure, the CI stages (the workflow has no static analysis), named unit and acceptance tests, branching, labels and pull request review, and member contributions. It then redrafted the wiki (CareerConnect-Wiki.md) with these sections added and TODO placeholders for details it could not know.
 Validation: The AI used only the pasted text and screenshot, not the repository. The Node setup step, the label table and the review rule were expected practice, so I checked them against our GitHub repository before using them.
@@ -165,7 +165,7 @@ Responsible Person: Ariane
 
 --> Task 4.3: Mermaid diagram shown as code on the GitHub wiki (ChatGPT)
 
-Purpose of AI Use: Tool: Claude (claude.ai, December 2). Debugging.
+Purpose of AI Use: Tool: Claude. Debugging.
 Chat Link or Prompt/Response: Prompt: "is this supposed to show like this". I attached a screenshot of the architecture diagram shown as plain text.
 AI-Suggested Content: The AI said the diagram was not rendering and that the likely cause was a code fence not tagged mermaid. It suggested checking the fence, the Markdown page format, pasted smart quotes, and refreshing the page.
 Validation: The diagnosis was based only on the screenshot. I checked the code fence on the wiki page and the diagram now renders.
