@@ -72,7 +72,8 @@
 }
 
 .seeker-dashboard .seeker-workspace {
-    margin-left: 244px;
+    margin-left: var(--sidebar-offset);
+    transition: margin-left var(--sidebar-transition);
     min-height: 100vh;
     background: var(--cc-page-bg);
 }
@@ -99,20 +100,6 @@
     align-items: center;
     gap: 12px;
     margin-right: auto;
-}
-
-.seeker-dashboard .hamburger-btn {
-    display: none;
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
-    border: 1px solid var(--cc-border);
-    background: #ffffff;
-    color: var(--cc-ink);
-    font-size: 1.25rem;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
 }
 
 .seeker-dashboard .breadcrumb {
@@ -777,16 +764,6 @@
 
     .seeker-dashboard .analytics-grid {
         grid-template-columns: minmax(0, 1fr);
-    }
-}
-
-@media (max-width: 900px) {
-    .seeker-dashboard .seeker-workspace {
-        margin-left: 0;
-    }
-
-    .seeker-dashboard .hamburger-btn {
-        display: inline-flex;
     }
 }
 

@@ -18,6 +18,40 @@ body.settings-page {
     display: none !important;
 }
 
+.settings-page .top-header.seeker-topbar {
+    background: rgba(250, 250, 254, 0.92);
+    border-bottom-color: rgba(235, 232, 245, 0.7);
+    box-shadow: none;
+}
+
+.settings-page .seeker-breadcrumb {
+    color: var(--settings-muted);
+}
+
+.settings-page .seeker-breadcrumb strong {
+    color: var(--settings-ink);
+}
+
+.settings-page .seeker-topbar .notification-bell-btn,
+.settings-page .seeker-hamburger-btn {
+    color: var(--settings-ink);
+    background: #fff;
+    border: 1px solid var(--settings-border);
+}
+
+.settings-page .seeker-topbar .notification-bell-btn {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border-radius: 50%;
+}
+
+.settings-page .seeker-topbar .notification-bell-btn:hover {
+    color: var(--settings-purple);
+    background: var(--settings-lavender);
+    transform: none;
+}
+
 .settings-page :focus-visible {
     outline: 2px solid #8b5cf6;
     outline-offset: 3px;

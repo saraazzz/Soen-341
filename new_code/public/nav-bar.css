@@ -130,8 +130,20 @@ body.nav-collapsed .navbar{
 /* ==========================================================================
    Job Seeker Shared Sidebar & Topbar
    ========================================================================== */
+body:is(.seeker-shell, .seeker-dashboard) {
+  --sidebar-width: 244px;
+  --sidebar-rail-width: 70px;
+  --sidebar-offset: var(--sidebar-width);
+  --sidebar-transition: 225ms ease-in-out;
+  transition: margin-left var(--sidebar-transition), padding-left var(--sidebar-transition);
+}
+
+body:is(.seeker-shell, .seeker-dashboard).nav-collapsed {
+  --sidebar-width: var(--sidebar-rail-width);
+}
+
 body.seeker-shell:not(.seeker-dashboard) {
-  margin-left: 244px;
+  margin-left: var(--sidebar-offset);
   margin-top: 60px;
 }
 
@@ -140,14 +152,14 @@ body.seeker-shell:not(.seeker-dashboard) {
   top: 0;
   left: 0;
   bottom: 0;
-  width: 244px;
+  width: var(--sidebar-width);
   background: linear-gradient(180deg, #1b1332 0%, #150e26 100%);
   color: #ede9fe;
   display: flex;
   flex-direction: column;
   padding: 20px 16px 18px;
   z-index: 1200;
-  transition: transform 0.25s ease;
+  transition: width var(--sidebar-transition), padding-inline var(--sidebar-transition);
   border-right: 1px solid rgba(255, 255, 255, 0.06);
   font-family: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
 }
@@ -157,11 +169,13 @@ body.seeker-shell:not(.seeker-dashboard) {
 }
 
 .seeker-sidebar .sidebar-brand-link {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  text-decoration: none;
   width: 100%;
+  height: 61px;
+  text-decoration: none;
 }
 
 .seeker-sidebar .sidebar-logo-img {
@@ -170,6 +184,30 @@ body.seeker-shell:not(.seeker-dashboard) {
   display: block;
   /* Offset the extra transparent space on the right of the logo image. */
   transform: translateX(8%);
+}
+
+.seeker-sidebar .sidebar-logo-icon {
+  position: absolute;
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  opacity: 0;
+}
+
+.seeker-sidebar :is(.sidebar-logo-img, .sidebar-logo-icon) {
+  transition: opacity 150ms ease;
+}
+
+body.seeker-shell.nav-collapsed .seeker-sidebar {
+  padding-inline: 12px;
+}
+
+body.seeker-shell.nav-collapsed .sidebar-logo-img {
+  opacity: 0;
+}
+
+body.seeker-shell.nav-collapsed .sidebar-logo-icon {
+  opacity: 1;
 }
 
 .seeker-sidebar .sidebar-nav {
@@ -233,18 +271,17 @@ body.recruiter-shell {
 
 body.seeker-shell.recruiter-shell:not(.seeker-dashboard) {
   margin: 0;
-  padding: 60px 0 0 244px;
+  padding: 60px 0 0 var(--sidebar-offset);
   min-height: 100vh;
 }
 
 body.recruiter-shell .seeker-sidebar {
-  width: 244px;
   background: #18112b;
 }
 
 body.recruiter-shell .top-header.seeker-topbar {
   position: fixed;
-  left: 244px;
+  left: var(--sidebar-offset);
   right: 0;
   height: 60px;
   background: rgba(250, 250, 254, 0.94);
@@ -360,7 +397,7 @@ body.recruiter-shell .notification-bell-btn:focus-visible {
 .top-header.seeker-topbar {
   position: fixed;
   top: 0;
-  left: 244px;
+  left: var(--sidebar-offset);
   right: 0;
   height: 60px;
   padding: 0 24px;
@@ -372,6 +409,7 @@ body.recruiter-shell .notification-bell-btn:focus-visible {
   border-bottom: 1px solid rgba(255, 255, 255, 0.09);
   box-shadow: 0 4px 18px rgba(8, 5, 20, 0.22);
   z-index: 1050;
+  transition: left var(--sidebar-transition);
 }
 
 .seeker-topbar-left {
@@ -381,18 +419,40 @@ body.recruiter-shell .notification-bell-btn:focus-visible {
   margin-right: auto;
 }
 
-.seeker-hamburger-btn {
-  display: none;
-  width: 36px;
-  height: 36px;
+.seeker-topbar .seeker-hamburger-btn,
+.seeker-dashboard .top-header .hamburger-btn {
+  display: inline-flex;
+  flex: none;
+  width: 38px;
+  height: 38px;
   border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(255, 255, 255, 0.08);
-  color: #ffffff;
-  font-size: 1.25rem;
+  border: 1px solid #ebe8f5;
+  background: #fff;
+  color: #3c3456;
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  transition: background-color 180ms ease;
+}
+
+.top-header #hamburger:hover {
+  background: #f3effe;
+  color: #6d28d9;
+}
+
+.top-header #hamburger:focus-visible,
+.seeker-sidebar a:focus-visible {
+  outline: 2px solid #8b5cf6;
+  outline-offset: 2px;
+}
+
+.seeker-sidebar .sidebar-link:focus-visible {
+  outline-offset: -2px;
+}
+
+#hamburger[aria-expanded="true"] .sidebar-expand-icon,
+#hamburger[aria-expanded="false"] .sidebar-collapse-icon {
+  display: none;
 }
 
 .seeker-breadcrumb {
@@ -423,45 +483,87 @@ body.recruiter-shell .notification-bell-btn:focus-visible {
   box-shadow: 0 4px 12px rgba(139, 92, 246, 0.35);
 }
 
+.seeker-sidebar :is(.sidebar-link > span, .account-meta, .sidebar-label) {
+  white-space: nowrap;
+  overflow: hidden;
+  transition: opacity 150ms ease;
+}
+
+body.seeker-shell.nav-collapsed .seeker-sidebar :is(.sidebar-link > span, .account-meta, .sidebar-label) {
+  position: absolute;
+  width: 0;
+  padding: 0;
+  opacity: 0;
+}
+
+body.seeker-shell.nav-collapsed .sidebar-group::before {
+  content: "";
+  display: block;
+  width: 24px;
+  height: 1px;
+  margin: 0 auto 8px;
+  background: rgba(237, 233, 254, 0.2);
+}
+
+body.seeker-shell.nav-collapsed .sidebar-link {
+  justify-content: center;
+  padding-inline: 0;
+}
+
+body.seeker-shell.nav-collapsed .sidebar-account {
+  justify-content: center;
+  padding-inline: 0;
+}
+
+.sidebar-tooltip {
+  position: fixed;
+  left: calc(var(--sidebar-rail-width) + 8px);
+  z-index: 1210;
+  transform: translateY(-50%);
+  padding: 6px 9px;
+  border-radius: 7px;
+  background: #31234d;
+  box-shadow: 0 3px 10px rgba(23, 20, 46, 0.22);
+  color: #fff;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
 @media (max-width: 900px) {
-  body.seeker-shell:not(.seeker-dashboard) {
-    margin-left: 0;
+  body:is(.seeker-shell, .seeker-dashboard) {
+    --sidebar-offset: var(--sidebar-rail-width);
+    --sidebar-drawer-top: 60px;
   }
 
-  .top-header.seeker-topbar {
-    left: 0;
-    padding: 0 16px;
+  body.seeker-shell:not(.nav-collapsed) {
+    --sidebar-width: 260px;
   }
 
-  .seeker-sidebar {
-    top: 60px;
-    width: 260px;
+  body.seeker-shell:is(.jobs-page, .seeker-dashboard) {
+    --sidebar-drawer-top: 66px;
+  }
+
+  body.seeker-shell:not(.nav-collapsed) .seeker-sidebar {
+    top: var(--sidebar-drawer-top);
     box-shadow: 12px 0 32px rgba(15, 10, 32, 0.38);
   }
 
-  body.recruiter-shell .seeker-sidebar {
-    top: 0;
-    width: 260px;
-  }
-
-  body.seeker-shell.recruiter-shell:not(.seeker-dashboard) {
-    padding-left: 0;
-  }
-
-  body.recruiter-shell .top-header.seeker-topbar {
-    left: 0;
-  }
-
-  body.seeker-dashboard .seeker-sidebar {
-    top: 66px;
-  }
-
   body.seeker-shell.nav-collapsed .seeker-sidebar {
-    transform: translateX(-100%);
-    box-shadow: none;
+    top: 0;
   }
 
-  .seeker-hamburger-btn {
-    display: inline-flex;
+  .top-header.seeker-topbar {
+    padding: 0 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body:is(.seeker-shell, .seeker-dashboard) {
+    --sidebar-transition: 0s;
+  }
+
+  .seeker-sidebar :is(.sidebar-logo-img, .sidebar-logo-icon, .sidebar-link > span, .account-meta, .sidebar-label) {
+    transition: none;
   }
 }
