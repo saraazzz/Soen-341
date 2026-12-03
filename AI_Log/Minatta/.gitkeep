@@ -437,3 +437,147 @@ Overall, AI helped improve the efficiency of the testing process, clarify testin
 End AI Log Sprint 3 _ November 16th 2026 
 ------------------------------------------------------------------------------------
 
+# AI Usage Log – Sprint 4
+
+### Task 4.1: Configure ESLint and Establish Static Analysis
+
+**Purpose of AI Use:** Static analysis configuration and development guidance
+
+**Chat Link or Prompt/Response:** &&&
+
+**AI-Suggested Content:** AI helped explain how to introduce ESLint into the existing CareerConnect project. It provided guidance on configuring ESLint, creating the `eslint.config.mjs` configuration file, adding the `npm run analyze` script, and installing the required development dependencies. It also explained how the ESLint configuration should account for the project's frontend, backend, and test files.
+
+**Validation:** Reviewed the suggested configuration against the existing project structure and `package.json`. Executed `npm run analyze` locally to verify that ESLint was installed correctly and that the analysis command worked.
+
+**Decision:** Accepted and adapted the suggested ESLint setup to match the existing project structure. Added the ESLint configuration, script, dependencies, and updated lockfile.
+
+**Reflection:** AI helped clarify how static analysis could be introduced into an existing project. It also helped explain the relationship between ESLint configuration, development dependencies, and npm scripts. Running the analysis locally was necessary to verify that the configuration worked as expected.
+
+**Responsible Person:** Aminata
+
+
+### Task 4.2: Review and Address ESLint Findings
+
+**Purpose of AI Use:** Code quality improvement and static analysis troubleshooting
+
+**Chat Link or Prompt/Response:** &&&
+
+**AI-Suggested Content:** AI helped interpret ESLint output and identify potential code-quality issues, including unused variables, unused imports, and shared frontend functions or variables that ESLint could not recognize across separate JavaScript files. It also helped identify cleanup changes that needed to be included in the branch, such as removing the unused `resumeOptionUpload` variable in `public/apply.js`, the unused `AiError` import in `tests/ai-shared.test.js`, and the unused `posting` variable in `tests/posting-archive.test.js`.
+
+**Validation:** Reviewed the suggested changes against the actual source files and ESLint output. Executed `npm run analyze` again after the changes to check the results and identify remaining findings.
+
+**Decision:** Accepted the relevant cleanup suggestions and included the changes in the Sprint 4 branch. Committed the ESLint setup and cleanup changes in commit `ea15c71`.
+
+**Reflection:** AI helped make ESLint output easier to understand and identify which findings could be addressed through small code cleanups. It was also useful for distinguishing straightforward unused-variable issues from findings that required further review of the frontend script structure and shared functions.
+
+**Responsible Person:** Aminata
+
+
+### Task 4.3: Execute and Verify the Complete Automated Test Suite
+
+**Purpose of AI Use:** Testing verification and troubleshooting
+
+**Chat Link or Prompt/Response:** $$$
+
+**AI-Suggested Content:** AI helped interpret the output of the project's `npm test` command and distinguish between Jest test results and Node.js built-in test results. It also helped explain how to verify that the existing automated tests continued to pass after the Sprint 4 configuration and cleanup changes.
+
+**Validation:** Executed `npm test` locally and reviewed the results. After merging the latest `origin/main`, the verified results were 38 Jest test suites passed, 229 Jest tests passed, and 45 Node.js tests passed, with no test failures.
+
+**Decision:** Accepted the results after reviewing the complete test output and confirming that both testing frameworks executed successfully.
+
+**Reflection:** AI helped explain the test output and organize the results into a clear summary. Running the complete test suite after merging the latest changes was important to verify that the branch remained compatible with the updated project.
+
+**Responsible Person:** Aminata
+
+
+### Task 4.4: Merge the Latest Main Branch and Preserve CI Checks
+
+**Purpose of AI Use:** Git troubleshooting, merge verification, and continuous integration guidance
+
+**Chat Link or Prompt/Response:** $$$
+
+**AI-Suggested Content:** AI provided guidance on fetching the latest changes from `origin/main`, reviewing incoming commits, and merging the updated main branch into the Sprint 4 branch. It also helped explain how to verify that the existing database-related CI checks were preserved and how to inspect the Git status after the merge.
+
+**Validation:** Fetched the latest changes from `origin/main` and merged them into `fix/sprint4-analysis-report`. Reviewed the merge output and confirmed that the merge completed successfully without conflicts. The updated workflow included the MySQL service, migrations, database checks, session tests, and automated test execution.
+
+**Decision:** Accepted the merge approach and successfully integrated the latest `origin/main` changes into the working branch without replacing the existing database CI checks.
+
+**Reflection:** AI helped clarify the Git merge process and explain why it was important to preserve the latest CI workflow rather than overwrite it. Reviewing the merge output and rerunning the tests helped verify that the updated branch remained functional.
+
+**Responsible Person:** Aminata
+
+
+### Task 4.5: Record and Review the Final ESLint Results
+
+**Purpose of AI Use:** Static analysis result interpretation and technical reporting
+
+**Chat Link or Prompt/Response:** $$$
+
+**AI-Suggested Content:** AI helped interpret the ESLint results obtained before and after merging the latest main branch. It explained how to distinguish the earlier result of 139 errors from the latest merged-revision result of 143 errors and 0 warnings. It also helped organize the outstanding findings into follow-up actions involving shared browser globals, cross-file functions, module boundaries, and unused variables.
+
+**Validation:** Executed `npm run analyze` on the merged revision and reviewed the actual output. Confirmed that the latest result was 143 errors and 0 warnings at commit `51240d816fb4c66ef749de135cafe70e40713323`.
+
+**Decision:** Recorded both ESLint results separately in the static-analysis reports. Kept the earlier 139-error result as historical pre-merge information and documented 143 errors and 0 warnings as the latest verified result.
+
+**Reflection:** AI helped explain why the ESLint count changed after merging the latest main branch and how to document the results accurately. It was important not to present the earlier result as the final result. The remaining findings were documented with follow-up actions rather than being incorrectly described as resolved.
+
+**Responsible Person:** Aminata
+
+
+### Task 4.6: Update Sprint 4 Testing and Static Analysis Reports
+
+**Purpose of AI Use:** Documentation assistance and technical reporting
+
+**Chat Link or Prompt/Response:** $$$$
+
+**AI-Suggested Content:** AI helped organize and revise the Sprint 4 testing and static-analysis documentation. It assisted in summarizing the ESLint configuration, cleanup changes, merge information, test results, and outstanding analysis findings. It also helped ensure that the reports distinguished between local verification results and GitHub Actions results.
+
+**Validation:** Reviewed the updated reports against the actual Git commits, ESLint output, test output, and merge results. Checked that the reports included the correct commit ID, test counts, ESLint counts, and follow-up actions.
+
+**Decision:** Accepted and modified the suggested wording. Updated the following four reports:
+
+- `SPRINT4_TESTING_REPORT.md`
+- `reports/static-analysis/analysis-fix-tracker.md`
+- `reports/static-analysis/final-eslint-report.md`
+- `reports/testing/final-test-results.md`
+
+Committed the report updates in commit `7951b25`.
+
+**Reflection:** AI helped make the documentation process more organized and efficient. It was particularly useful for maintaining consistency between the testing report and static-analysis reports while ensuring that the recorded results matched the actual verification output.
+
+**Responsible Person:** Aminata
+
+
+### Task 4.7: Push the Updated Branch and Verify GitHub Actions
+
+**Purpose of AI Use:** Continuous integration verification and GitHub workflow guidance
+
+**Chat Link or Prompt/Response:** %%%%
+
+**AI-Suggested Content:** AI provided guidance on staging and committing the updated reports, pushing the Sprint 4 branch to GitHub, and checking the results of the GitHub Actions workflow triggered by the pull request. It also explained the difference between a successful local test run and a successful CI run.
+
+**Validation:** Committed the four updated reports and pushed `fix/sprint4-analysis-report` to the remote repository. Opened a pull request and checked the GitHub Actions results. Confirmed that CI completed successfully after the pull request.
+
+**Decision:** Accepted the suggested Git workflow and used the successful CI run as evidence that the automated workflow completed successfully for the pull request.
+
+**Reflection:** AI helped clarify the steps required to verify changes remotely after local testing. This reinforced the importance of checking both local test results and GitHub Actions before considering the development work ready for review.
+
+**Responsible Person:** Aminata
+
+
+### Overall Reflection
+
+During Sprint 4, AI was primarily used as a development, static-analysis, testing, debugging, and documentation assistant. It helped introduce ESLint into the CareerConnect project, configure the `npm run analyze` command, interpret static-analysis findings, and identify cleanup changes that needed to be included in the branch.
+
+AI also assisted with understanding Git operations, merging the latest `main` branch, preserving the existing database CI checks, and verifying the automated test results. The complete local test suite passed on the merged revision, with 38 Jest suites, 229 Jest tests, and 45 Node.js tests passing.
+
+The latest ESLint analysis recorded 143 errors and 0 warnings. The earlier result of 139 errors was retained as historical pre-merge information, while the latest findings were documented with follow-up actions. AI also helped update the Sprint 4 testing and static-analysis reports to reflect the verified results and exact commit ID.
+
+Finally, AI provided guidance on pushing the branch and checking the pull request's GitHub Actions results. CI successfully passed after the pull request.
+
+AI suggestions were reviewed against the actual project files, Git history, test output, and CI results rather than being accepted automatically. Overall, AI helped improve the efficiency of the static-analysis and testing process, troubleshoot Git operations, and prepare clear technical documentation for Sprint 4.
+
+End AI Log Sprint 4 – December 3rd, 2026
+
+------------------------------------------------------------------------------------
+
