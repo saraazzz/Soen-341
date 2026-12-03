@@ -443,7 +443,7 @@ End AI Log Sprint 3 _ November 16th 2026
 
 **Purpose of AI Use:** Static analysis configuration and development guidance
 
-**Chat Link or Prompt/Response:** &&&
+**Chat Link or Prompt/Response:** https://chatgpt.com/c/6b072293-d404-83e9-9de3-93119332f24a
 
 **AI-Suggested Content:** AI helped explain how to introduce ESLint into the existing CareerConnect project. It provided guidance on configuring ESLint, creating the `eslint.config.mjs` configuration file, adding the `npm run analyze` script, and installing the required development dependencies. It also explained how the ESLint configuration should account for the project's frontend, backend, and test files.
 
@@ -460,7 +460,7 @@ End AI Log Sprint 3 _ November 16th 2026
 
 **Purpose of AI Use:** Code quality improvement and static analysis troubleshooting
 
-**Chat Link or Prompt/Response:** &&&
+**Chat Link or Prompt/Response:** https://chatgpt.com/c/6b072293-d404-83e9-9de3-93119332f24a
 
 **AI-Suggested Content:** AI helped interpret ESLint output and identify potential code-quality issues, including unused variables, unused imports, and shared frontend functions or variables that ESLint could not recognize across separate JavaScript files. It also helped identify cleanup changes that needed to be included in the branch, such as removing the unused `resumeOptionUpload` variable in `public/apply.js`, the unused `AiError` import in `tests/ai-shared.test.js`, and the unused `posting` variable in `tests/posting-archive.test.js`.
 
@@ -477,7 +477,7 @@ End AI Log Sprint 3 _ November 16th 2026
 
 **Purpose of AI Use:** Testing verification and troubleshooting
 
-**Chat Link or Prompt/Response:** $$$
+**Chat Link or Prompt/Response:** https://chatgpt.com/c/6b072293-d404-83e9-9de3-93119332f24a
 
 **AI-Suggested Content:** AI helped interpret the output of the project's `npm test` command and distinguish between Jest test results and Node.js built-in test results. It also helped explain how to verify that the existing automated tests continued to pass after the Sprint 4 configuration and cleanup changes.
 
@@ -494,7 +494,7 @@ End AI Log Sprint 3 _ November 16th 2026
 
 **Purpose of AI Use:** Git troubleshooting, merge verification, and continuous integration guidance
 
-**Chat Link or Prompt/Response:** $$$
+**Chat Link or Prompt/Response:** https://chatgpt.com/c/6b109ab8-3b54-83e9-b16f-f9491346cfe3
 
 **AI-Suggested Content:** AI provided guidance on fetching the latest changes from `origin/main`, reviewing incoming commits, and merging the updated main branch into the Sprint 4 branch. It also helped explain how to verify that the existing database-related CI checks were preserved and how to inspect the Git status after the merge.
 
@@ -511,7 +511,7 @@ End AI Log Sprint 3 _ November 16th 2026
 
 **Purpose of AI Use:** Static analysis result interpretation and technical reporting
 
-**Chat Link or Prompt/Response:** $$$
+**Chat Link or Prompt/Response:** https://chatgpt.com/c/6b072293-d404-83e9-9de3-93119332f24a
 
 **AI-Suggested Content:** AI helped interpret the ESLint results obtained before and after merging the latest main branch. It explained how to distinguish the earlier result of 139 errors from the latest merged-revision result of 143 errors and 0 warnings. It also helped organize the outstanding findings into follow-up actions involving shared browser globals, cross-file functions, module boundaries, and unused variables.
 
@@ -528,7 +528,7 @@ End AI Log Sprint 3 _ November 16th 2026
 
 **Purpose of AI Use:** Documentation assistance and technical reporting
 
-**Chat Link or Prompt/Response:** $$$$
+**Chat Link or Prompt/Response:** https://chatgpt.com/c/6b072293-d404-83e9-9de3-93119332f24a
 
 **AI-Suggested Content:** AI helped organize and revise the Sprint 4 testing and static-analysis documentation. It assisted in summarizing the ESLint configuration, cleanup changes, merge information, test results, and outstanding analysis findings. It also helped ensure that the reports distinguished between local verification results and GitHub Actions results.
 
@@ -552,7 +552,7 @@ Committed the report updates in commit `7951b25`.
 
 **Purpose of AI Use:** Continuous integration verification and GitHub workflow guidance
 
-**Chat Link or Prompt/Response:** %%%%
+**Chat Link or Prompt/Response:** https://chatgpt.com/c/6b072293-d404-83e9-9de3-93119332f24a
 
 **AI-Suggested Content:** AI provided guidance on staging and committing the updated reports, pushing the Sprint 4 branch to GitHub, and checking the results of the GitHub Actions workflow triggered by the pull request. It also explained the difference between a successful local test run and a successful CI run.
 
