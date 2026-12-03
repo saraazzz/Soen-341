@@ -2,7 +2,6 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { AiError } = require('../server/ai/errors');
 const { readResumeParts, tryReadResumeParts } = require('../server/ai/resume-reader');
 const { callGemini } = require('../server/ai/gemini-client');
 const { validateFeedback } = require('../server/ai/validate-feedback');
@@ -149,7 +148,7 @@ describe('readResumeParts', () => {
   let dir;
   beforeEach(() => { dir = fs.mkdtempSync(path.join(os.tmpdir(), 'resume-')); });
   afterEach(() => fs.rmSync(dir, { recursive: true, force: true }));
-  const inDir = (name) => ({ resolvePath: (p) => path.join(dir, path.basename(p)) });
+  const inDir = () => ({ resolvePath: (p) => path.join(dir, path.basename(p)) });
 
   test('missing path, wrong type and missing file are typed errors', async () => {
     await expect(readResumeParts(null)).rejects.toMatchObject({ code: 'NO_RESUME', status: 400 });

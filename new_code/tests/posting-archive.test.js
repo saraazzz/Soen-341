@@ -4,7 +4,6 @@ jest.mock("mysql2", () => ({ createConnection: jest.fn(() => ({ query: jest.fn()
 const mysql = require("mysql2");
 const app = require("../server/server");
 const db = mysql.createConnection.mock.results[0].value;
-const posting = { title: " Developer ", company: "Demo", location: "Montreal", category: "IT", job_type: "Full-time", description: "Build things" };
 const validApplication = {
     jobId: 7,
     firstName: "Alex",

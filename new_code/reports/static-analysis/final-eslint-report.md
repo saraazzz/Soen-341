@@ -1,19 +1,28 @@
-# Final ESLint Report
+# Sprint 4 ESLint Report
 
 ## Overview
-After reviewing the baseline results, ESLint was run again following several small code cleanup changes.
+After reviewing the baseline results, ESLint was run again following several small code cleanup changes. The 139-error result below is the earlier, pre-merge result; a separate verification was completed after merging `origin/main`.
 
 **Command:**
 ```bash
 npm run analyze
 ```
 
-## Final Results
+## Earlier Pre-Merge Results
 - Initial ESLint errors: **146**
-- Final ESLint errors: **139**
+- Earlier ESLint errors: **139**
 - Warnings: 0
 - Errors reduced: **7**
-- Status: Static analysis runs successfully, but outstanding ESLint issues remain.
+- Status: Static analysis ran successfully, but outstanding ESLint issues remained.
+
+## Latest Merged-Revision Results
+
+- **Commit:** `51240d816fb4c66ef749de135cafe70e40713323`
+- **Merge:** `origin/main` merged successfully without conflicts.
+- **ESLint errors:** **143**
+- **ESLint warnings:** **0**
+
+The latest merged-revision count is 143, not 139. The earlier 139-error result is preserved above as historical pre-merge data.
 
 ## Changes Made
 
@@ -30,14 +39,15 @@ The following code cleanups were performed to address static-analysis issues:
 ESLint dependencies were also added to the project, and package dependencies were updated.
 
 ## Remaining Issues
-Most remaining ESLint errors involve:
+The latest remaining findings mainly involve:
 
-- Shared frontend functions and variables that ESLint does not recognize across separate JavaScript files.
-- Unused functions and variables.
-- Node.js globals (`require` and `process`) in `public/resume-builder/scripts/screenshots.js`.
-- Empty catch blocks in `public/nav-bar.js`.
+- Shared browser globals and functions used across separate JavaScript files that ESLint does not recognize.
+- Unused variables.
 
-These issues require further review and potentially improvements to the ESLint configuration and frontend script structure.
+Follow-up actions:
+
+1. Define shared browser globals and module boundaries correctly in the ESLint configuration and frontend script structure.
+2. Resolve the remaining unused-variable findings.
 
 ## Test Results
 The test suite was executed using:
@@ -53,9 +63,11 @@ Results:
 - Total tests passed: **274**
 - Failed tests: **0**
 
+These are the verified test results for the latest merged revision.
+
 ## Conclusion
-The ESLint error count decreased from **146 to 139**, representing a reduction of 7 errors (approximately 4.8%).
+The earlier pre-merge ESLint error count decreased from **146 to 139**, representing a reduction of 7 errors (approximately 4.8%). After merging `origin/main`, the latest verified count is **143 errors and 0 warnings**.
 
-All 274 tests passed, confirming that the tested functionality remained successful after the cleanup changes.
+The latest verified results include 38 Jest suites and 229 Jest tests passed, plus 45 Node.js tests passed with 0 failures.
 
-ESLint issues remain and have been documented for future improvement.
+ESLint issues remain and have been documented for follow-up. This report does not claim that GitHub Actions passed.

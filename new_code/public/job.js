@@ -95,7 +95,7 @@ async function loadJob() {
             } else if (profileResponse.status !== 401) {
                 accountFailed = true;
             }
-        } catch (error) {
+        } catch {
             accountFailed = true;
         }
         const response = await fetch(`/api/jobs/${jobId}`);

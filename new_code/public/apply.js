@@ -9,7 +9,7 @@ const retryJob = document.getElementById("retry-job");
 
 // Resume UI elements
 const resumeOptionProfile = document.getElementById("resume-option-profile");
-const resumeOptionUpload = document.getElementById("resume-option-upload");
+
 const resumeUploadRow = document.getElementById("resume-upload-row");
 const resumeHint = document.getElementById("resume-hint");
 const resumeProfileName = document.getElementById("resume-profile-name");

@@ -2,12 +2,12 @@
 
 ## 1. Progress Summary
 
-| Measurement | Baseline | Final |
-|---|---:|---:|
-| ESLint errors | 146 | 139 |
-| ESLint warnings | 0 | 0 |
+| Measurement | Baseline | Earlier pre-merge | Latest merged revision |
+|---|---:|---:|---:|
+| ESLint errors | 146 | 139 | 143 |
+| ESLint warnings | 0 | 0 | 0 |
 
-**Improvement:** 7 fewer ESLint errors.
+The earlier pre-merge result was 139 errors. After merging `origin/main`, the latest verified result is 143 errors and 0 warnings at commit `51240d816fb4c66ef749de135cafe70e40713323`. The merge completed without conflicts. The increase from 139 to 143 is recorded as a distinct latest result, not a replacement for the historical result.
 
 ## 2. Completed Fixes
 
@@ -24,13 +24,11 @@
 
 | Issue | Follow-up action | Owner | Status |
 |---|---|---|---|
-| Shared frontend functions and variables | Review ESLint configuration and script dependencies. | To be assigned | Pending |
-| Unused functions and variables | Review remaining declarations. | To be assigned | Pending |
-| Node.js globals in frontend scripts | Review environment configuration. | To be assigned | Pending |
-| Empty catch blocks | Review error handling. | To be assigned | Pending |
+| Shared browser globals and cross-file functions | Define shared globals and module boundaries correctly in ESLint configuration and frontend script structure. | To be assigned | Pending |
+| Unused variables | Resolve the remaining unused-variable findings. | To be assigned | Pending |
 
 ## 4. Conclusion
 
-Static analysis improved from 146 to 139 ESLint errors, with zero warnings. Several code cleanups were completed, while remaining findings were documented for future follow-up.
+The earlier pre-merge result improved from 146 to 139 ESLint errors, with zero warnings. The latest merged-revision result is 143 errors and 0 warnings. Several code cleanups were completed, while remaining findings were documented for follow-up.
 
 See `final-eslint-report.md` for the complete results and testing evidence.

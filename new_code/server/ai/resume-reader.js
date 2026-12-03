@@ -60,7 +60,7 @@ async function readResumeParts(resumePath, options = {}) {
     return { parts: [{ inlineData: { mimeType: 'application/pdf', data } }], usedResume: true };
   }
 
-  let text = '';
+  let text;
   try {
     const document = await new WordExtractor().extract(file);
     text = [document.getHeaders(), document.getBody(), document.getFooters()]
