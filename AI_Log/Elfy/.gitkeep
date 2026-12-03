@@ -142,3 +142,75 @@ Validation: Reviewed the relevant route, notification helper, and test code. Upd
 Decision: Accepted the reviewed changes and directed their application to the project branch.
 Reflection: AI helped connect the test output to the server query flow and identify a schema-field mismatch. Reviewing the branch code was important because earlier local and PR versions differed.
 Responsible person: Ariane
+
+--> Task 4.1: Review of a proposed MySQL-backed CI workflow (Claude)
+
+Purpose of AI Use: Tool: Claude (claude.ai, December 2). Review of CI configuration.
+Chat Link or Prompt/Response: Prompt: "give a short review for this". I pasted the MySQL service, schema and migration steps, the database check and the session test of a proposed CI workflow, and attached the project zip.
+AI-Suggested Content: The AI said the setup was solid. It flagged that the last step, 'Run automated tests', had no run command, that two migrations are numbered 004, and that the hand-written migration list could be a loop. It also suggested job-level DB variables and checking that database.sql names the database. It said it reviewed only the pasted text, not the zip.
+Validation: None of the findings were checked against the repository. The Copilot review of the same steps raised different points, so the two reviews complement each other.
+Decision: Used as review feedback.
+Reflection: A review of a snippet cannot confirm that the rest of the repository matches it.
+Responsible Person: Ariane
+
+--> Task 4.2: Checking the wiki against the presentation checklist and redrafting it
+
+Purpose of AI Use: Tool: Claude (claude.ai, December 2). Documentation review and drafting.
+Chat Link or Prompt/Response: Prompts: I pasted the wiki text with no question and attached a screenshot of section 4 of the presentation checklist, then wrote "redraft it please".
+AI-Suggested Content: The AI found the wiki pages well covered and listed gaps: repository structure, the CI stages (the workflow has no static analysis), named unit and acceptance tests, branching, labels and pull request review, and member contributions. It then redrafted the wiki (CareerConnect-Wiki.md) with these sections added and TODO placeholders for details it could not know.
+Validation: The AI used only the pasted text and screenshot, not the repository. The Node setup step, the label table and the review rule were expected practice, so I checked them against our GitHub repository before using them.
+Decision: Modified before use. The redrafted wiki was committed after I replaced the TODO placeholders with our real details.
+Reflection: The missing static analysis step is a real gap in the project, not only in the documentation.
+Responsible Person: Ariane
+
+--> Task 4.3: Mermaid diagram shown as code on the GitHub wiki (ChatGPT)
+
+Purpose of AI Use: Tool: Claude (claude.ai, December 2). Debugging.
+Chat Link or Prompt/Response: Prompt: "is this supposed to show like this". I attached a screenshot of the architecture diagram shown as plain text.
+AI-Suggested Content: The AI said the diagram was not rendering and that the likely cause was a code fence not tagged mermaid. It suggested checking the fence, the Markdown page format, pasted smart quotes, and refreshing the page.
+Validation: The diagnosis was based only on the screenshot. I checked the code fence on the wiki page and the diagram now renders.
+Decision: Used as troubleshooting guidance. No code was changed.
+Reflection: I should view the saved wiki page, not only the editor, after each edit.
+Responsible Person: Ariane
+
+--> Task 4.4 – Recruiter Dashboard UI Evaluation and Design Recommendations (ChatGPT)
+Purpose of AI Use:
+To evaluate the existing Recruiter Dashboard UI and suggest visual improvements that align with the selected Aurora design concept.
+Chat Link or Prompt/Response:
+Prompt: “Using the modern web design, suggest a design.”
+AI-Suggested Content:
+The AI suggested maintaining the existing dashboard layout while improving its visual appearance through the Aurora design direction. Recommendations included:
+- A dark aubergine sidebar for navigation.
+- A soft lavender and white background.
+- Purple gradient accents to create visual hierarchy.
+- Rounded cards with subtle shadows.
+- Consistent typography, spacing, and styling.
+- Improved navigation and overall visual consistency.
+Validation:
+The existing dashboard screenshot was provided to the AI for visual evaluation. The suggestions were reviewed against the project's selected Aurora design concept. No functional testing was documented at this stage.
+Decision:
+The team decided to retain the existing dashboard structure and use the Aurora design recommendations to guide the UI redesign. The changes were intended to improve the visual experience without modifying existing functionality.
+Reflection:
+AI helped identify areas where the dashboard's visual design could be improved and provided a consistent design direction. However, the recommendations still required human evaluation to ensure they aligned with the project's requirements.
+Responsible Person: Ariane
+
+--> Task 4.5 – Recruiter Dashboard UI Refinement and Implementation Planning
+Purpose of AI Use:
+To create a detailed implementation prompt for GitHub Copilot to refine the Recruiter Dashboard UI according to the selected Aurora design concept.
+Chat Link or Prompt/Response:
+Prompt: “Make a prompt for the dashboard please.”
+AI-Suggested Content:
+The AI generated a prompt for GitHub Copilot that included the following UI improvements:
+- Four dashboard KPI cards displaying Jobs Posted, Applications Received, Active Jobs, and Archived Jobs.
+- Improved presentation of recent job postings and applications.
+- Aurora-inspired styling, including consistent colors, rounded cards, subtle shadows, and purple accents.
+- Improved sidebar navigation and responsive layouts.
+- Better spacing, typography, and visual hierarchy.
+The prompt also instructed GitHub Copilot to preserve all existing functionality, including API integrations, authentication, notifications, and navigation.
+Validation:
+The generated prompt emphasized checking existing functionality and ensuring that the UI changes did not interfere with API integrations, navigation, or responsiveness. Further validation was required through reviewing and testing the implemented changes.
+Decision:
+The AI-generated prompt was used as a guide for refining the Recruiter Dashboard. The goal was to improve its appearance while preserving the existing structure and functionality.
+Reflection:
+AI helped translate the selected design concept into specific implementation requirements. This made it easier to communicate the desired changes to GitHub Copilot while keeping the redesign focused on UI improvements rather than unnecessary functional modifications.
+Responsible Person: Ariane
