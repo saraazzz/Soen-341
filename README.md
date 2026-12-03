@@ -29,10 +29,13 @@ Front-end:
 HTML, CSS, JavaScript
 
 Backend:
-Node.js, express.js(?)
+Node.js, express.js
 
 Database:
 MySQL
+
+Testing: 
+Node.js, Supertest, Jest, ESLint 
 
 
 ## Setup Instructions
