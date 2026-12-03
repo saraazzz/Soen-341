@@ -19,7 +19,7 @@ We met to review our completed work, prepare for the final presentation, and mak
 
 We each showed our work and confirmed that our assigned work was complete. We prepared for the presentation and reviewed which user stories and requirements should be marked out of scope.
 
-Aminata (Minatta) demonstrated static analysis by installing ESLint and running it on our code. We saw the run finish with no errors or warnings.
+Aminata (Minatta) demonstrated static analysis by installing ESLint and running it on our code. I have not confirmed the exact error and warning counts from the demonstration.
 
 We kept the detailed testing evidence in our release and CI records. Our completion updates referred to the work we were delivering, including the scope decisions below.
 
@@ -72,3 +72,4 @@ We agreed on the following outline for our presentation:
 ## Next meeting
 
 This was our final Sprint 4 meeting.
+
