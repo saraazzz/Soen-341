@@ -1,28 +1,64 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI Resume Builder</title>
-<link rel="icon" type="image/png" href="../images/tab-logo.png">
-<link rel="stylesheet" href="resume-builder.css"><link rel="stylesheet" href="templates.css"></head>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resume Builder | CareerConnect</title>
+  <link rel="icon" type="image/png" href="../images/tab-logo.png">
+  <link rel="stylesheet" href="resume-builder.css">
+  <link rel="stylesheet" href="templates.css">
+</head>
 <body>
-<div id="app">
-  <div id="topbar">
-    <a class="back-link" href="../Profile.html" aria-label="Back to profile" title="Back to profile">←</a>
-    <a class="brand-link" href="../jobs.html" aria-label="Go to jobs">
-      <img class="header-logo" src="../images/careerconnect-logo.png" alt="CareerConnect">
-    </a>
-    <span class="spacer"></span>
-    <button id="save">Save</button>
-    <button id="download" class="primary">Download PDF</button>
+  <div id="app">
+    <header id="topbar">
+      <div class="studio-toolbar-identity">
+        <a class="back-link" href="../Profile.html" aria-label="Back to profile" title="Back to profile">←</a>
+        <a class="brand-link" href="../jobs.html" aria-label="Go to jobs">
+          <img class="header-logo" src="../images/careerconnect-logo.png" alt="CareerConnect">
+        </a>
+        <h1>Resume Builder</h1>
+      </div>
+      <div class="studio-toolbar-actions">
+        <button id="save" type="button">Save</button>
+        <button id="download" class="primary" type="button">Download PDF</button>
+      </div>
+    </header>
+
+    <main id="layout">
+      <aside id="left" aria-labelledby="editor-heading">
+        <h2 id="editor-heading" class="studio-panel-heading">Resume details</h2>
+        <div id="sections"></div>
+      </aside>
+      <section id="mid" aria-label="Live resume preview">
+        <div id="zoom" role="group" aria-label="Preview zoom">
+          <button id="zo" type="button" aria-label="Zoom out">−</button>
+          <button id="zi" type="button" aria-label="Zoom in">+</button>
+        </div>
+        <div id="scroll"><div id="page"></div></div>
+      </section>
+      <aside id="right" aria-labelledby="templates-heading">
+        <h2 id="templates-heading" class="studio-panel-heading">Templates</h2>
+        <div id="gallery"></div>
+      </aside>
+    </main>
   </div>
-  <div id="layout">
-    <aside id="left"><div id="sections"></div></aside>
-    <section id="mid"><div id="zoom"><button id="zo">-</button><button id="zi">+</button></div><div id="scroll"><div id="page"></div></div></section>
-    <aside id="right"><div id="gallery"></div></aside>
+
+  <div id="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle" hidden>
+    <div class="box">
+      <div class="mbar">
+        <h2 id="mtitle"></h2>
+        <div class="studio-toolbar-actions">
+          <button id="muse" class="primary" type="button">Use this template</button>
+          <button id="mclose" type="button">Close</button>
+        </div>
+      </div>
+      <div id="mbody"></div>
+    </div>
   </div>
-</div>
-<div id="modal" hidden><div class="box"><div class="mbar"><b id="mtitle"></b><span class="spacer"></span>
-  <button id="muse" class="primary">Use this template</button><button id="mclose">Close</button></div><div id="mbody"></div></div></div>
-<div id="toasts"></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="templates.js"></script><script src="resume-builder.js"></script>
-</body></html>
+  <div id="toasts" aria-live="polite"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="templates.js"></script>
+  <script src="resume-builder.js"></script>
+</body>
+</html>
