@@ -135,7 +135,7 @@ async function loadMyJobs() {
         const jobs = await response.json();
         if (!response.ok || !Array.isArray(jobs)) throw new Error("Could not load your job postings.");
         renderMyJobs(jobs);
-    } catch (error) {
+    } catch  {
         myJobs.textContent = "Could not refresh your postings. Refresh the page to try again.";
     }
 }
