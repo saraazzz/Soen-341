@@ -103,4 +103,25 @@ Decision: Accepted. All of Antigravity's suggestions were used to avoid and fix 
 Reflection: Antigravity helped me successfully troubleshoot errors. It also taught me a lot about git commands and how to use them. However, I reach the quota for Antigravity agent so I couldn't troubleshoot later errors.
 
 
+# AI Usage Log - Sprint 4
 
+Task 1: Create Mockups of improved website UI/UX 
+Purpose of AI: Improve website-wide UI/UX to match modern websites by creating mockups for each page
+Chat Link (ChatGPT Plus): https://chatgpt.com/g/g-p-6b0f4150b9ec8191b3a19e543e4fc633-soen-341-ui-redesign/shared/c/6b0ddbd7-8d88-83e8-90fd-1bd03df2a300?owner_user_id=user-YPimIo5c4aTUy7oHA21NICCn
+AI-Suggested Content:
+- Generated mockups for different pages in the Job Seeker side of the CareerConnect website. 
+- Generated prompts to give to codex so that it can accurately implement the mockup into the actual website and thus improve its UI.
+Validation: The UI mockups were shared to teammates and were chosen through unanimous voting.
+Decision: Accepted with modifications. I did a lot of back-and-forth with ChatGPT to get the mockups that matched my vision and the website's global style the most. I also discussed options with the team before choosing a mockup to base the website page's design on.
+Reflection: I found that AI is a great tool to refine project UI, especially if you do not have any experience in UI/UX design. The ideas were always very creative but I still had control over the overall design for each page.
+
+Task 2: Implement suggested UI improvements into the website
+Purpose of AI: To make small UI changes suggested by me and to accurately implement the page mockups created by ChatGPT into the actual website.
+Chat Link (Codex): https://chatgpt.com/s/cx_6b1106c7224081918fa862027374c137
+AI-Suggested Content:
+- Made modifications for files to implements changes I asked for.
+- Read the generated prompts to then analyze and modify the right to html, css, and js files.
+- Make the necessary changes to files in order to accurately implement the suggested mockup.
+Validation: The UI changes were viewed by me on a browser (Chrome). The changes were then shown to teammates during meetings and in the team group chat.
+Decision: Accepted with modifications. Implementation of the UI/UX improvements revealed issues with the mockup, so certain elements from the mockups were removed or modified using codex.
+Reflection: Codex helped me successfully implement the UI/UX improvements that I had generated using ChatGPT Plus. I realised that it did so much faster and more accurately than I could alone, making it a great tool for UI/UX related tasks.
