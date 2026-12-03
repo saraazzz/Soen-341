@@ -140,22 +140,23 @@
                     <i class="bi bi-chevron-down" aria-hidden="true"></i>
                 </button>
             </div>
-            <!-- Two Resume Options -->
-            <div id="resume-choice-buttons" class="resume-choice-buttons">
-                <label for="resume-file" class="jobs-secondary">
-                    <i class="bi bi-upload" aria-hidden="true"></i> Upload Current Resume
-                </label>
-                <input type="file" id="resume-file" accept=".pdf,.doc,.docx" class="profile-file-input">
+            <div class="profile-resume-controls">
+                <div id="resume-choice-buttons" class="resume-choice-buttons">
+                    <p class="profile-resume-hint">Upload an existing resume or create a new one.</p>
+                    <label for="resume-file" class="jobs-secondary">
+                        <i class="bi bi-upload" aria-hidden="true"></i> Upload Current Resume
+                    </label>
+                    <input type="file" id="resume-file" accept=".pdf,.doc,.docx" class="profile-file-input">
 
-                <a href="resume-builder/resume-builder.html" class="jobs-secondary">
-                    <i class="bi bi-stars" aria-hidden="true"></i> Create a New Resume
-                </a>
-            </div>
+                    <a href="resume-builder/resume-builder.html" class="jobs-secondary">
+                        <i class="bi bi-stars" aria-hidden="true"></i> Create a New Resume
+                    </a>
+                </div>
 
-            <!-- Shows file name + Save button once selected -->
-            <div id="resume-box" class="resume-box" hidden>
-                <span id="chosen-file-name" class="chosen-file-name"></span>
-                <button type="button" class="resume-save jobs-primary">Save Resume</button>
+                <div id="resume-box" class="resume-box" hidden>
+                    <span id="chosen-file-name" class="chosen-file-name"></span>
+                    <button type="button" class="resume-save jobs-primary">Save Resume</button>
+                </div>
             </div>
             <div id="resume-preview" class="resume-preview" hidden>
                 <iframe id="resume-iframe" src="" title="Resume preview"></iframe>
@@ -163,10 +164,19 @@
                     <button type="button" id="delete-resume-btn" class="jobs-secondary">Remove Resume</button>
                 </div>
             </div>
-            <button type="button" id="feedbackBtn" class="jobs-primary">
-                <i class="bi bi-stars" aria-hidden="true"></i> Get AI Feedback on My Resume
-            </button>
-            <div id="feedbackPanel" aria-live="polite"></div>
+            <div class="profile-resume-feedback">
+                <div class="profile-resume-feedback-strip">
+                    <span class="profile-section-icon" aria-hidden="true"><i class="bi bi-stars"></i></span>
+                    <div class="profile-resume-feedback-copy">
+                        <h3>AI resume feedback</h3>
+                        <p>Get personalized feedback on your resume.</p>
+                    </div>
+                    <button type="button" id="feedbackBtn" class="jobs-secondary">
+                        Get AI Feedback <span aria-hidden="true">→</span>
+                    </button>
+                </div>
+                <div id="feedbackPanel" aria-live="polite"></div>
+            </div>
         </section>
     </main>
 

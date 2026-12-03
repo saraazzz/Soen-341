@@ -99,7 +99,7 @@
 
         return `
             <li>
-                <a href="${link.href}" class="sidebar-link${activeClass}"${ariaCurrent}${idAttr}>
+                <a href="${link.href}" class="sidebar-link${activeClass}" aria-label="${link.label}"${ariaCurrent}${idAttr}>
                     <i class="bi bi-${link.icon}"></i>
                     <span>${link.label}</span>
                 </a>
@@ -117,6 +117,7 @@
             <div class="sidebar-brand">
                 <a href="jobs.html" class="sidebar-brand-link" aria-label="Go to jobs">
                     <img class="sidebar-logo-img" src="images/careerconnect-logo.png" alt="CareerConnect">
+                    <img class="sidebar-logo-icon" src="images/tab-logo.png" alt="">
                 </a>
             </div>
 
@@ -158,7 +159,6 @@
         <header class="top-header seeker-topbar">
             <div class="seeker-topbar-left">
                 <button id="hamburger" class="seeker-hamburger-btn" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="main-nav">
-                    <i class="bi bi-list"></i>
                 </button>
                 <nav class="seeker-breadcrumb" aria-label="Breadcrumb">
                     <span>My workspace</span>
@@ -200,7 +200,7 @@
             const activeClass = isActive ? " active" : "";
             const ariaCurrent = isActive ? ' aria-current="page"' : "";
             const idAttr = link.id ? ` id="${link.id}"` : "";
-            return `<li><a href="${link.href}" class="sidebar-link${activeClass}"${ariaCurrent}${idAttr}><i class="bi bi-${link.icon}"></i><span>${link.label}</span></a></li>`;
+            return `<li><a href="${link.href}" class="sidebar-link${activeClass}" aria-label="${link.label}"${ariaCurrent}${idAttr}><i class="bi bi-${link.icon}"></i><span>${link.label}</span></a></li>`;
         }).join("");
 
         return `
@@ -208,6 +208,7 @@
             <div class="sidebar-brand">
                 <a href="Employer_Dashboard.html" class="sidebar-brand-link" aria-label="Go to recruiter dashboard">
                     <img class="sidebar-logo-img" src="images/careerconnect-logo.png" alt="CareerConnect">
+                    <img class="sidebar-logo-icon" src="images/tab-logo.png" alt="">
                 </a>
             </div>
             <nav class="sidebar-nav">
@@ -234,7 +235,7 @@
         return `
         <header class="top-header seeker-topbar">
             <div class="seeker-topbar-left">
-                <button id="hamburger" class="seeker-hamburger-btn" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="main-nav"><i class="bi bi-list"></i></button>
+                <button id="hamburger" class="seeker-hamburger-btn" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="main-nav"></button>
                 <nav class="seeker-breadcrumb" aria-label="Breadcrumb"><span>My workspace</span><span class="seeker-breadcrumb-sep" aria-hidden="true">/</span><strong>${pageTitle}</strong></nav>
             </div>
             <a href="Employer_Profile.html" id="header-avatar" class="seeker-avatar-circle seeker-header-avatar" title="My profile" aria-label="My profile"></a>
@@ -328,6 +329,68 @@
         } catch (_) {}
     }
 
+    const sidebarPreference = "careerconnect_sidebar_collapsed";
+    const sidebarToggleIcon = `
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <rect x="3" y="4" width="18" height="16" rx="2"/>
+            <path d="M9 4v16"/>
+            <path class="sidebar-collapse-icon" d="m16 9-3 3 3 3"/>
+            <path class="sidebar-expand-icon" d="m13 9 3 3-3 3"/>
+        </svg>`;
+
+    function setSidebarCollapsed(collapsed) {
+        const toggle = document.getElementById("hamburger");
+        const label = collapsed ? "Expand sidebar" : "Collapse sidebar";
+        document.body.classList.toggle("nav-collapsed", collapsed);
+        toggle?.setAttribute("aria-expanded", String(!collapsed));
+        toggle?.setAttribute("aria-label", label);
+        toggle?.setAttribute("title", label);
+        document.getElementById("sidebar-tooltip")?.setAttribute("hidden", "");
+    }
+
+    function initSidebarState() {
+        const toggle = document.getElementById("hamburger");
+        if (toggle) toggle.innerHTML = sidebarToggleIcon;
+
+        let collapsed = false;
+        try {
+            collapsed = localStorage.getItem(sidebarPreference) === "true";
+        } catch (_) {}
+        setSidebarCollapsed(collapsed);
+
+        const sidebar = document.getElementById("main-nav");
+        const tooltip = document.createElement("span");
+        tooltip.id = "sidebar-tooltip";
+        tooltip.className = "sidebar-tooltip";
+        tooltip.hidden = true;
+        tooltip.setAttribute("aria-hidden", "true");
+        document.body.append(tooltip);
+
+        function showTooltip(event) {
+            const link = event.target.closest(".sidebar-link");
+            if (!link || !document.body.classList.contains("nav-collapsed")) return;
+            const rect = link.getBoundingClientRect();
+            tooltip.textContent = link.getAttribute("aria-label");
+            tooltip.style.top = `${rect.top + rect.height / 2}px`;
+            tooltip.hidden = false;
+        }
+
+        function hideTooltip(event) {
+            const link = event.target.closest(".sidebar-link");
+            if (link && !link.contains(event.relatedTarget)) tooltip.hidden = true;
+        }
+
+        sidebar.addEventListener("pointerover", showTooltip);
+        sidebar.addEventListener("focusin", showTooltip);
+        sidebar.addEventListener("pointerout", hideTooltip);
+        sidebar.addEventListener("focusout", hideTooltip);
+        sidebar.addEventListener("scroll", () => { tooltip.hidden = true; }, true);
+        sidebar.addEventListener("keydown", event => {
+            if (event.key === "Escape") tooltip.hidden = true;
+        });
+    }
+
     async function initNavbar() {
         const container = document.getElementById("navbar-container") || document.getElementById("app-navbar");
         const hasTopHeader = Boolean(document.querySelector(".top-header"));
@@ -353,10 +416,7 @@
                 document.body.insertAdjacentHTML("afterbegin", html);
             }
 
-            if (!document.body.classList.contains("nav-collapsed")) {
-                document.body.classList.add("nav-collapsed");
-            }
-
+            initSidebarState();
             hydrateSeekerAccount();
             return;
         }
@@ -375,9 +435,7 @@
         }
         hydrateSeekerAccount();
 
-        if (!document.body.classList.contains("nav-collapsed")) {
-            document.body.classList.add("nav-collapsed");
-        }
+        initSidebarState();
     }
 
     // Intercept clicks on hamburger and logout across the application
@@ -386,8 +444,13 @@
         if (hamburger) {
             e.preventDefault();
             e.stopImmediatePropagation();
-            const isCollapsed = document.body.classList.toggle("nav-collapsed");
-            hamburger.setAttribute("aria-expanded", String(!isCollapsed));
+            const collapsed = !document.body.classList.contains("nav-collapsed");
+            setSidebarCollapsed(collapsed);
+            if (document.body.classList.contains("seeker-shell")) {
+                try {
+                    localStorage.setItem(sidebarPreference, String(collapsed));
+                } catch (_) {}
+            }
             return;
         }
 

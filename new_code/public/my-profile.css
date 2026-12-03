@@ -258,22 +258,89 @@
     overflow-wrap: anywhere;
 }
 
-.my-profile-page .resume-save,
-.my-profile-page #feedbackBtn {
+.my-profile-page .profile-resume-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--jobs-space-md);
+}
+
+.my-profile-page .profile-resume-controls .resume-choice-buttons {
+    gap: var(--jobs-space-sm);
+    margin: var(--jobs-section-gap) 0 0;
+}
+
+.my-profile-page .profile-resume-hint {
+    flex-basis: 100%;
+    color: var(--jobs-muted);
+    font-size: 0.9rem;
+}
+
+.my-profile-page .profile-resume-controls .resume-box {
+    justify-content: flex-end;
+    margin: 0 0 0 auto;
+}
+
+.my-profile-page .resume-box .chosen-file-name:empty {
+    display: none;
+}
+
+.my-profile-page .resume-save {
     border-radius: 10px;
     background: var(--jobs-purple);
 }
 
-.my-profile-page .resume-save:hover,
-.my-profile-page #feedbackBtn:hover:not(:disabled) {
+.my-profile-page .resume-save:hover {
     background: var(--jobs-hover);
 }
 
+.my-profile-page .profile-resume-feedback {
+    margin-top: var(--jobs-section-gap);
+    padding-top: var(--jobs-section-gap);
+    border-top: 1px solid var(--jobs-border);
+}
+
+.my-profile-page .profile-resume-feedback-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--jobs-space-md);
+    padding: var(--jobs-space-md);
+    border-radius: 12px;
+    background: var(--jobs-lavender);
+}
+
+.my-profile-page .profile-resume-feedback-strip .profile-section-icon {
+    background: var(--jobs-tint);
+}
+
+.my-profile-page .profile-resume-feedback-copy {
+    flex: 1 1 180px;
+}
+
+.my-profile-page .profile-resume-feedback-copy h3 {
+    font-size: 1rem;
+}
+
+.my-profile-page .profile-resume-feedback-copy p {
+    margin-top: var(--jobs-space-xs);
+    color: var(--jobs-muted);
+    font-size: 0.85rem;
+}
+
 .my-profile-page #feedbackBtn {
-    margin-top: var(--jobs-space-md);
+    margin-inline-start: auto;
     padding: 6px 13px;
+    border: 1px solid #d9cbf2;
+    background: #fff;
+    color: var(--jobs-hover);
     font-size: 0.86rem;
-    font-weight: 700;
+    font-weight: 600;
+}
+
+.my-profile-page #feedbackBtn:hover:not(:disabled) {
+    background: var(--jobs-tint);
 }
 
 .my-profile-page #feedbackPanel {
